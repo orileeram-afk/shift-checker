@@ -780,6 +780,35 @@
   .cal-status .mychip { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
   .cal-status:has(.mychip) { gap: 3px; }
   .cal-legend .mychip { display: inline-block; padding: 1px 7px; }
+
+  /* phone calendar: date + hebrew day on top, holidays and statuses as small color marks */
+  @media (max-width: 600px) {
+    .cal-grid { gap: 3px; }
+    .cal-dow { font-size: 11px; }
+    .cal-day { height: 66px; padding: 4px 3px; border-radius: 8px; gap: 2px; }
+    .cal-day .dnum { flex-direction: column; align-items: center; gap: 0; line-height: 1.15; }
+    .cal-day .dnum b { font-size: 15px; }
+    .cal-day .dnum small { font-size: 10px; }
+    .cal-day .dnum .hm { display: none; }
+    .cal-day .hol { font-size: 0; height: 4px; padding: 0; border-radius: 2px; flex: none; }
+    .cal-day .hol.event { height: 4px; }
+    .cal-status { justify-content: center; gap: 2px; }
+    .cal-status > span:last-child:not(.dot):not(.mychip):not(.lock-chip) { display: none; }
+    .cal-status .dot { display: inline-block; width: 9px; height: 9px; }
+    .cal-status .mychip { flex: 0 0 auto; display: inline-block; font-size: 0; width: 12px; height: 8px; padding: 0; border-radius: 3px; }
+    .cal-day .lock-chip, .cal-day .pending-tag.sm { display: inline-block !important; font-size: 0; padding: 0 3px; background: none; border: 0; }
+    .cal-day .lock-chip::before { content: "🔒"; font-size: 11px; }
+    .cal-day .pending-tag.sm::before { content: "⏳"; font-size: 11px; }
+    .cal-day .pending-tag.sm { position: absolute; top: 2px; left: 2px; }
+    .cal-day { position: relative; }
+    .cal-legend { font-size: 11.5px; gap: 6px 10px; }
+    .cal-head .heb-range { width: 100%; order: 3; }
+    /* wide editing tables scroll sideways instead of squeezing the fields */
+    .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-inline: -4px; padding-inline: 4px; }
+    #shiftsTable { min-width: 560px; }
+    #empTable { min-width: 620px; }
+    #rosterTable { min-width: 600px; }
+  }
   .bh { border-bottom: 3px solid transparent; border-radius: 2px; }
   .bh-morning { border-bottom-color: #fbbf24; } .bh-noon { border-bottom-color: #fb923c; } .bh-evening { border-bottom-color: #818cf8; } .bh-night { border-bottom-color: #334155; }
 
@@ -937,10 +966,10 @@
     <section class="card" id="rosterCard" hidden>
       <h2><span class="step"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg></span> מאגר העובדים</h2>
       <p class="hint">זו הרשימה שממנה בוחרים עובדים בשיבוץ ובמסך הכניסה. כאן מוסיפים עובד, משנים שם או מסירים עובד, וקובעים את הזמינות הרגילה שלו. הזמינות הרגילה היא ברירת המחדל לכל יום חדש.</p>
-      <table id="rosterTable">
+      <div class="tscroll"><table id="rosterTable">
         <thead><tr><th>שם העובד</th><th>זמינות רגילה</th><th>משעה</th><th>עד שעה</th><th>משמרות בלוח</th><th></th></tr></thead>
         <tbody></tbody>
-      </table>
+      </table></div>
       <div class="row-actions"><button class="add" id="addRoster">+ הוספת עובד למאגר</button></div>
     </section>
 
@@ -988,20 +1017,20 @@
       <section class="card">
         <h2><span class="step">1</span> משמרות היום</h2>
         <p class="hint">לכל משמרת: שם, שעת התחלה וסיום, וכמה עובדים צריך בה. משמרת שמסתיימת אחרי חצות (למשל <bdi dir="ltr">23:00–07:00</bdi>) נחשבת כמשמרת לילה.</p>
-        <table id="shiftsTable">
+        <div class="tscroll"><table id="shiftsTable">
           <thead><tr><th>שם המשמרת</th><th>התחלה</th><th>סיום</th><th>עובדים נדרשים</th><th>סטטוס</th><th></th></tr></thead>
           <tbody></tbody>
-        </table>
+        </table></div>
         <div class="row-actions"><button class="add" id="addShift">+ הוספת משמרת</button></div>
       </section>
 
       <section class="card">
         <h2><span class="step">2</span> עובדים וזמינות</h2>
         <p class="hint">בוחרים עובד מהרשימה, ולכל עובד מסמנים אם הוא זמין ביום הזה ובאילו שעות. עובד נחשב זמין למשמרת רק אם הזמינות שלו מכסה את כל המשמרת. <span id="rosterHint"></span></p>
-        <table id="empTable">
+        <div class="tscroll"><table id="empTable">
           <thead><tr><th>שם העובד</th><th>זמין?</th><th>זמין משעה</th><th>עד שעה</th><th>אילוצים שהעובד דיווח</th><th></th></tr></thead>
           <tbody></tbody>
-        </table>
+        </table></div>
         <div class="row-actions"><button class="add" id="addEmp">+ הוספת עובד</button></div>
       </section>
 
@@ -1943,7 +1972,7 @@ function renderCalendar() {
       if (mine.length) status = `<div class="cal-status">${mine.map(s => `<span class="mychip mc-${timeOfDay(s.start).cls}">${timeOfDay(s.start).icon} ${esc(shiftName(s))}</span>`).join(' ')}</div>`;
     }
     html += `<button class="${cls}" data-day="${k}">
-      <span class="dnum"><b>${d.getDate()}</b><small>${esc(hebLabel)}</small></span>
+      <span class="dnum"><b>${d.getDate()}</b><small><span class="hd">${esc(hebLabel.split(' ')[0])}</span> <span class="hm">${esc(hebLabel.split(' ').slice(1).join(' '))}</span></small></span>
       ${evs.map(ev => `<span class="hol event" title="${esc(ev.title)}">⭐ ${esc(ev.title)}${ev.needMore ? ' 📈' : ''}</span>`).join('')}
       ${hols.slice(0, evs.length ? 1 : 2).map(h => `<span class="hol ${h.type}" title="${esc(h.name)}">${esc(h.name)}</span>`).join('')}
       ${status}
