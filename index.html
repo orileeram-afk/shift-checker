@@ -512,6 +512,19 @@
   .tod-evening { background: #e1f1ff; color: #1263b0; }
   .tod-night   { background: #efeaff; color: #5b3fc4; }
 
+  /* employee quick availability */
+  .quick-avail { margin-bottom: 12px; }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .qchip { display: inline-flex; align-items: center; gap: 10px; text-align: right; border-radius: 14px; border: 1.5px solid var(--border); background: #fff; padding: 9px 14px; }
+  .qchip b { display: block; font-size: 14.5px; line-height: 1.2; }
+  .qchip small { display: block; color: var(--muted); font-size: 12px; }
+  .qchip .qbox { width: 22px; height: 22px; border-radius: 7px; border: 2px solid #d6d1ca; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; flex: none; }
+  .qchip:hover { border-color: #9fd0ff; background: #fff; }
+  .qchip.on { border-color: var(--primary); background: #f3f9ff; }
+  .qchip.on .qbox { background: var(--primary); border-color: var(--primary); }
+  .qchip.off.on { border-color: var(--bad-line); background: var(--bad-bg); }
+  .qchip.off.on .qbox { background: var(--bad-line); border-color: var(--bad-line); }
+
   footer { padding: 28px 16px 36px; border-top: 1px solid var(--border); background: #fff; }
 
   @media (max-width: 900px) {
@@ -1701,7 +1714,22 @@ function renderEmployeeDay(k) {
   const canAct = editable && !dayLocked;
 
   if (canAct) {
+    const rawWin = myAv.available ? interval(myAv.from, myAv.to) : null;
+    const openShifts = day.shifts.filter(s => s.status !== 'closed' && interval(s.start, s.end));
+    const allOn = openShifts.length && openShifts.every(s => coversShift(rawWin, interval(s.start, s.end)));
     html += `<h3 class="sub-title">🙋 הזמינות שלי ביום הזה</h3>
+      <div class="quick-avail">
+        <span class="unavail-text">סימון מהיר – לאילו משמרות את/ה זמין/ה?</span>
+        <div class="quick-chips">
+          ${openShifts.map(s => {
+            const on = coversShift(rawWin, interval(s.start, s.end));
+            const t = timeOfDay(s.start);
+            return `<button class="qchip ${on ? 'on' : ''}" data-quick="${s.id}" aria-pressed="${on}"><span class="qbox">${on ? '✓' : ''}</span><span><b>${esc(shiftName(s))}</b><small>${range(s.start, s.end)}</small></span><span class="tod tod-${t.cls}">${t.icon}</span></button>`;
+          }).join('')}
+          ${openShifts.length > 1 ? `<button class="qchip ${allOn ? 'on' : ''}" data-quick="all"><span class="qbox">${allOn ? '✓' : ''}</span><span><b>כל היום</b><small>לכל המשמרות</small></span></button>` : ''}
+          <button class="qchip off ${!myAv.available ? 'on' : ''}" data-quick="none"><span class="qbox">${!myAv.available ? '✕' : ''}</span><span><b>לא זמין/ה היום</b><small>אין לי אפשרות לעבוד</small></span></button>
+        </div>
+      </div>
       <div class="avail-form">
         <label>זמינות <select id="myAvail"><option value="yes" ${myAv.available ? 'selected' : ''}>זמין/ה</option><option value="no" ${!myAv.available ? 'selected' : ''}>לא זמין/ה</option></select></label>
         ${myAv.available ? `<label>משעה <input type="time" id="myFrom" value="${esc(myAv.from)}"></label><label>עד שעה <input type="time" id="myTo" value="${esc(myAv.to)}"></label>` : ''}
@@ -1738,7 +1766,13 @@ function renderEmployeeDay(k) {
         else if (!coversShift(myWin, iv)) reason = myAv.late || myAv.early ? 'עם האילוצים שלך, הזמינות לא מכסה את כל המשמרת' : 'הזמינות שלך לא מכסה את כל המשמרת';
         else if (mineIv.some(x => overlaps(x.iv, iv))) reason = 'את/ה כבר משובץ/ת למשמרת חופפת';
         else if (req && people.length >= req) reason = 'המשמרת כבר מלאה';
-        action = `<button class="join" data-act="join" data-s="${s.id}" ${reason ? 'disabled' : ''}>שבצו אותי</button>${reason ? `<small>${reason}</small>` : ''}`;
+        // the only obstacle is the stated hours (no constraints involved): offer a one-click "available + join"
+        const hoursOnly = !closed && iv && !(myAv.late || myAv.early)
+          && (!myAv.available || !myWin || !coversShift(myWin, iv))
+          && !mineIv.some(x => overlaps(x.iv, iv)) && !(req && people.length >= req);
+        action = hoursOnly
+          ? `<button class="join" data-act="availjoin" data-s="${s.id}">זמין/ה – שבצו אותי</button><small>${reason}. בלחיצה הזמינות שלך תתעדכן כך שתכסה את המשמרת.</small>`
+          : `<button class="join" data-act="join" data-s="${s.id}" ${reason ? 'disabled' : ''}>שבצו אותי</button>${reason ? `<small>${reason}</small>` : ''}`;
       }
     }
     const warnMine = mine && canAct && (!myAv.available || effW === 'none' || (myWin && iv && !coversShift(myWin, iv)))
@@ -1766,9 +1800,39 @@ document.getElementById('empDay').addEventListener('click', ev => {
     av.late = ''; av.early = ''; av.note = '';
     saveStore(); refreshEmployee(); return;
   }
-  const b = ev.target.closest('[data-act]'); if (!b || b.disabled || !isEditable(selectedKey) || isLocked(selectedKey)) return;
+  if (!isEditable(selectedKey) || isLocked(selectedKey)) return;
+  const me = store.roster.find(r => r.id === session.empId);
+  const q = ev.target.closest('[data-quick]');
+  if (q) {
+    const day = getDay(selectedKey);
+    addMember(day, me.id);
+    const av = availOf(day, me);
+    const open = day.shifts.filter(s => s.status !== 'closed' && interval(s.start, s.end));
+    const ivOf = s => interval(s.start, s.end);
+    const raw = av.available ? interval(av.from, av.to) : null;
+    let picked;
+    if (q.dataset.quick === 'none') picked = [];
+    else if (q.dataset.quick === 'all') picked = q.classList.contains('on') ? [] : open;
+    else {
+      const s = open.find(x => x.id === Number(q.dataset.quick));
+      const covered = open.filter(x => coversShift(raw, ivOf(x)));
+      picked = q.classList.contains('on')
+        ? covered.filter(x => x !== s && !overlaps(ivOf(x), ivOf(s)))   // one window: drop the shift and whatever overlaps it
+        : [...covered, s];
+    }
+    setWindowFromShifts(av, picked.map(ivOf));
+    saveStore(); refreshEmployee(); return;
+  }
+  const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
   const day = getDay(selectedKey);
   const k = key(session.empId, Number(b.dataset.s));
+  if (b.dataset.act === 'availjoin' && !day.assign.includes(k)) {
+    const s = day.shifts.find(x => x.id === Number(b.dataset.s));
+    const av = availOf(day, me);
+    const raw = av.available ? interval(av.from, av.to) : null;
+    setWindowFromShifts(av, [interval(s.start, s.end), ...(raw ? [raw] : [])]);
+    day.assign.push(k); addMember(day, session.empId);
+  }
   if (b.dataset.act === 'join' && !day.assign.includes(k)) { day.assign.push(k); addMember(day, session.empId); }
   if (b.dataset.act === 'leave') day.assign = day.assign.filter(a => a !== k);
   saveStore(); refreshEmployee();
@@ -1788,6 +1852,14 @@ document.getElementById('empDay').addEventListener('change', ev => {
   saveStore(); refreshEmployee();
 });
 function refreshEmployee() { renderEmpHome(); renderCalendar(); renderEmployeeDay(selectedKey); }
+// availability is one window per day: the span from the earliest start to the latest end of the given intervals
+function setWindowFromShifts(av, ivs) {
+  if (!ivs.length) { av.available = false; return; }
+  const s = Math.min(...ivs.map(i => i[0])), e = Math.max(...ivs.map(i => i[1]));
+  av.available = true;
+  av.from = minToTime(s);
+  av.to = minToTime(e - s >= 1440 ? s : e);
+}
 
 /* =====================================================================
    login / session
