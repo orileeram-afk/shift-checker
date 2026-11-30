@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בדיקת שיבוץ משמרות</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #1f2933;
+    --muted: #616e7c;
+    --border: #d9dee5;
+    --primary: #2457c5;
+    --ok: #1a7f4b;   --ok-bg: #e6f4ec;
+    --bad: #c0392b;  --bad-bg: #fbeaea;
+    --warn: #9a6400; --warn-bg: #fdf3dc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; line-height: 1.5;
+  }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 20px 24px; }
+  header h1 { margin: 0 0 4px; font-size: 24px; }
+  header p { margin: 0; color: var(--muted); }
+  main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 60px; }
+  section.card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 20px; margin-bottom: 18px;
+  }
+  h2 { margin: 0 0 4px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .step {
+    display: inline-flex; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--primary); color: #fff; font-size: 14px; align-items: center; justify-content: center;
+  }
+  .hint { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; }
+  input[type=text], input[type=time], input[type=number], select {
+    font: inherit; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; background: #fff;
+  }
+  input[type=text] { width: 100%; min-width: 110px; }
+  input[type=number] { width: 70px; }
+  input.missing { border-color: var(--warn); background: var(--warn-bg); }
+  button {
+    font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--border);
+    background: #fff; padding: 6px 12px;
+  }
+  button:hover { background: #f0f2f5; }
+  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; padding: 10px 22px; font-size: 16px; }
+  button.primary:hover { background: #1c46a3; }
+  button.del { color: var(--bad); border-color: transparent; background: transparent; padding: 4px 8px; }
+  button.del:hover { background: var(--bad-bg); }
+  .row-actions { margin-top: 10px; }
+  .samples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .samples span { color: var(--muted); font-size: 14px; }
+  .grid-wrap { overflow-x: auto; }
+  #grid th, #grid td { text-align: center; }
+  #grid th:first-child, #grid td:first-child { text-align: right; }
+  #grid td.cell-bad { background: var(--bad-bg); }
+  #grid td.cell-warn { background: var(--warn-bg); }
+  #grid input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }
+  .shift-head small { display: block; color: var(--muted); font-weight: 400; }
+  .center { text-align: center; }
+  .unavail-text { color: var(--muted); font-size: 13px; }
+
+  /* results */
+  #results:empty { display: none; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0 16px; }
+  .stat { border-radius: 8px; padding: 10px 12px; border: 1px solid var(--border); }
+  .stat b { display: block; font-size: 24px; }
+  .stat.ok { background: var(--ok-bg); color: var(--ok); border-color: #bfe3cd; }
+  .stat.bad { background: var(--bad-bg); color: var(--bad); border-color: #f0c4c0; }
+  .stat.warn { background: var(--warn-bg); color: var(--warn); border-color: #efd9a6; }
+  .banner { border-radius: 8px; padding: 12px 14px; font-weight: 600; margin-top: 8px; }
+  .banner.ok { background: var(--ok-bg); color: var(--ok); }
+  .banner.bad { background: var(--bad-bg); color: var(--bad); }
+  .banner.warn { background: var(--warn-bg); color: var(--warn); }
+  .shift-result { border: 1px solid var(--border); border-right-width: 6px; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .shift-result.ok { border-right-color: var(--ok); }
+  .shift-result.bad { border-right-color: var(--bad); }
+  .shift-result.warn { border-right-color: var(--warn); }
+  .shift-result h3 { margin: 0 0 6px; font-size: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.bad { background: var(--bad-bg); color: var(--bad); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .shift-result ul { margin: 4px 0 0; padding-right: 20px; }
+  .shift-result li { margin: 2px 0; }
+  .li-bad { color: var(--bad); }
+  .li-warn { color: var(--warn); }
+  .li-ok { color: var(--ok); }
+  .suggest { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .stale { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-weight: 600; }
+  .legend { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .empty-msg { color: var(--muted); font-style: italic; padding: 8px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>בדיקת שיבוץ משמרות</h1>
+  <p>מזינים את המשמרות של היום, את זמינות העובדים ואת השיבוץ, והכלי מסמן משמרות לא מאוישות ועובדים ששובצו כשאינם זמינים.</p>
+</header>
+
+<main>
+  <section class="card">
+    <div class="samples">
+      <span>לטעינת נתוני דוגמה:</span>
+      <button data-sample="ok">דוגמה 1: שיבוץ תקין</button>
+      <button data-sample="problems">דוגמה 2: שיבוץ עם בעיות</button>
+      <button data-sample="edge">דוגמה 3: מידע חסר / אין מחליף</button>
+      <button id="clearAll">ניקוי הכול</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">1</span> משמרות היום</h2>
+    <p class="hint">לכל משמרת: שם, שעת התחלה וסיום, וכמה עובדים צריך בה. משמרת שמסתיימת אחרי חצות (למשל 23:00–07:00) נחשבת כמשמרת לילה.</p>
+    <table id="shiftsTable">
+      <thead><tr><th>שם המשמרת</th><th>התחלה</th><th>סיום</th><th>עובדים נדרשים</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="row-actions"><button id="addShift">+ הוספת משמרת</button></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span> עובדים וזמינות</h2>
+    <p class="hint">לכל עובד: האם הוא זמין היום, ואם כן, באילו שעות. עובד נחשב זמין למשמרת רק אם הזמינות שלו מכסה את כל המשמרת.</p>
+    <table id="empTable">
+      <thead><tr><th>שם העובד</th><th>זמין היום?</th><th>זמין משעה</th><th>עד שעה</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="row-actions"><button id="addEmp">+ הוספת עובד</button></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">3</span> השיבוץ</h2>
+    <p class="hint">סמנו לכל משמרת את העובדים ששובצו אליה.</p>
+    <div class="grid-wrap"><table id="grid"></table></div>
+    <div class="center" style="margin-top:18px">
+      <button class="primary" id="checkBtn">בדיקת השיבוץ</button>
+    </div>
+  </section>
+
+  <section class="card" id="resultsCard" hidden>
+    <h2>תוצאות הבדיקה</h2>
+    <div id="results"></div>
+  </section>
+</main>
+
+<script>
+/* ---------- state ---------- */
+let nextId = 1;
+const uid = () => nextId++;
+let shifts = [];
+let employees = [];
+let assign = new Set();          // "empId|shiftId"
+let checkedOnce = false;
+let stale = false;
+
+const key = (e, s) => e + '|' + s;
+
+/* ---------- sample data ---------- */
+function loadSample(name) {
+  nextId = 1; assign = new Set();
+  const S = (n, a, b, r) => ({ id: uid(), name: n, start: a, end: b, required: r });
+  const E = (n, av, a, b) => ({ id: uid(), name: n, available: av, from: a, to: b });
+
+  if (name === 'ok') {
+    shifts = [S('בוקר', '07:00', '15:00', 2), S('ערב', '15:00', '23:00', 2)];
+    employees = [
+      E('דנה', true, '07:00', '15:00'), E('יוסי', true, '07:00', '16:00'),
+      E('מיכל', true, '15:00', '23:00'), E('אבי', true, '14:00', '23:00'),
+      E('רונית', false, '', '')
+    ];
+    link('דנה', 'בוקר'); link('יוסי', 'בוקר'); link('מיכל', 'ערב'); link('אבי', 'ערב');
+  } else if (name === 'problems') {
+    shifts = [S('בוקר', '07:00', '15:00', 3), S('צהריים', '11:00', '19:00', 1), S('ערב', '15:00', '23:00', 2)];
+    employees = [
+      E('דנה', true, '07:00', '15:00'), E('יוסי', true, '09:00', '17:00'),
+      E('מיכל', true, '15:00', '23:00'), E('אבי', false, '', ''),
+      E('רונית', true, '07:00', '23:00'), E('עומר', true, '11:00', '19:00')
+    ];
+    link('דנה', 'בוקר'); link('יוסי', 'בוקר'); link('רונית', 'בוקר');
+    link('רונית', 'צהריים');
+    link('מיכל', 'ערב'); link('אבי', 'ערב');
+  } else if (name === 'edge') {
+    shifts = [S('בוקר', '07:00', '15:00', 2), S('ערב', '15:00', '', 2), S('לילה', '23:00', '07:00', 1)];
+    employees = [
+      E('דנה', true, '07:00', '15:00'), E('יוסי', true, '', ''),
+      E('מיכל', true, '15:00', '23:00'), E('', true, '07:00', '15:00')
+    ];
+    link('דנה', 'בוקר'); link('יוסי', 'בוקר'); link('מיכל', 'ערב');
+  }
+  checkedOnce = false; stale = false;
+  renderAll();
+  document.getElementById('resultsCard').hidden = true;
+}
+function link(empName, shiftName) {
+  const e = employees.find(x => x.name === empName);
+  const s = shifts.find(x => x.name === shiftName);
+  if (e && s) assign.add(key(e.id, s.id));
+}
+
+/* ---------- helpers ---------- */
+function esc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function toMin(t) {
+  if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+// interval in minutes; end <= start means it crosses midnight
+function interval(a, b) {
+  const s = toMin(a), e = toMin(b);
+  if (s === null || e === null) return null;
+  return [s, e <= s ? e + 1440 : e];
+}
+const shiftName = s => s.name.trim() || 'משמרת ללא שם';
+const empName = e => e.name.trim() || 'עובד ללא שם';
+const range = (a, b) => `${a}–${b}`;
+
+/* ---------- rendering ---------- */
+function renderShifts() {
+  const tb = document.querySelector('#shiftsTable tbody');
+  if (!shifts.length) { tb.innerHTML = '<tr><td colspan="5" class="empty-msg">עדיין אין משמרות. לחצו על "הוספת משמרת".</td></tr>'; return; }
+  tb.innerHTML = shifts.map(s => `
+    <tr data-id="${s.id}">
+      <td><input type="text" data-f="name" value="${esc(s.name)}" placeholder="למשל: בוקר" class="${s.name.trim() ? '' : 'missing'}"></td>
+      <td><input type="time" data-f="start" value="${esc(s.start)}" class="${s.start ? '' : 'missing'}"></td>
+      <td><input type="time" data-f="end" value="${esc(s.end)}" class="${s.end ? '' : 'missing'}"></td>
+      <td><input type="number" min="1" data-f="required" value="${esc(s.required)}" class="${s.required >= 1 ? '' : 'missing'}"></td>
+      <td><button class="del" title="מחיקת משמרת">✕</button></td>
+    </tr>`).join('');
+}
+function renderEmployees() {
+  const tb = document.querySelector('#empTable tbody');
+  if (!employees.length) { tb.innerHTML = '<tr><td colspan="5" class="empty-msg">עדיין אין עובדים. לחצו על "הוספת עובד".</td></tr>'; return; }
+  tb.innerHTML = employees.map(e => `
+    <tr data-id="${e.id}">
+      <td><input type="text" data-f="name" value="${esc(e.name)}" placeholder="שם העובד" class="${e.name.trim() ? '' : 'missing'}"></td>
+      <td>
+        <select data-f="available">
+          <option value="yes" ${e.available ? 'selected' : ''}>זמין</option>
+          <option value="no" ${!e.available ? 'selected' : ''}>לא זמין היום</option>
+        </select>
+      </td>
+      ${e.available
+        ? `<td><input type="time" data-f="from" value="${esc(e.from)}" class="${e.from ? '' : 'missing'}"></td>
+           <td><input type="time" data-f="to" value="${esc(e.to)}" class="${e.to ? '' : 'missing'}"></td>`
+        : `<td colspan="2" class="unavail-text">—</td>`}
+      <td><button class="del" title="מחיקת עובד">✕</button></td>
+    </tr>`).join('');
+}
+function renderGrid(cellMarks = {}) {
+  const g = document.getElementById('grid');
+  if (!shifts.length || !employees.length) {
+    g.innerHTML = '<tr><td class="empty-msg">כדי לשבץ צריך לפחות משמרת אחת ועובד אחד.</td></tr>';
+    return;
+  }
+  let html = '<thead><tr><th>עובד</th>' + shifts.map(s =>
+    `<th class="shift-head">${esc(shiftName(s))}<small>${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'} · נדרשים ${s.required || '?'}</small></th>`
+  ).join('') + '</tr></thead><tbody>';
+  html += employees.map(e => {
+    const avail = e.available ? (e.from && e.to ? range(e.from, e.to) : 'שעות חסרות') : 'לא זמין';
+    return `<tr><td><b>${esc(empName(e))}</b><br><span class="unavail-text">${avail}</span></td>` +
+      shifts.map(s => {
+        const k = key(e.id, s.id);
+        const cls = cellMarks[k] ? 'cell-' + cellMarks[k] : '';
+        return `<td class="${cls}"><input type="checkbox" data-k="${k}" ${assign.has(k) ? 'checked' : ''} aria-label="שיבוץ ${esc(empName(e))} למשמרת ${esc(shiftName(s))}"></td>`;
+      }).join('') + '</tr>';
+  }).join('');
+  g.innerHTML = html + '</tbody>';
+}
+function renderAll() { renderShifts(); renderEmployees(); renderGrid(); }
+
+function markStale() {
+  if (checkedOnce && !stale) {
+    stale = true;
+    const r = document.getElementById('results');
+    r.insertAdjacentHTML('afterbegin', '<div class="stale">הנתונים השתנו מאז הבדיקה האחרונה. לחצו שוב על "בדיקת השיבוץ".</div>');
+  }
+}
+
+/* ---------- the check ---------- */
+function runCheck() {
+  const cellMarks = {};
+  const resultsEl = document.getElementById('results');
+  document.getElementById('resultsCard').hidden = false;
+  checkedOnce = true; stale = false;
+
+  if (!shifts.length || !employees.length) {
+    resultsEl.innerHTML = `<div class="banner warn">אי אפשר לבדוק: ${!shifts.length ? 'הוסיפו לפחות משמרת אחת' : 'הוסיפו לפחות עובד אחד'} (שלבים 1 ו-2).</div>`;
+    renderGrid();
+    return;
+  }
+
+  // employee info
+  const empInfo = {};
+  employees.forEach(e => {
+    let missing = [];
+    if (!e.name.trim()) missing.push('שם');
+    let win = null;
+    if (e.available) {
+      win = interval(e.from, e.to);
+      if (!win) missing.push('שעות זמינות');
+    }
+    empInfo[e.id] = { e, win, missing, canVerify: !e.available || !!win };
+  });
+
+  // shift intervals
+  const shiftInfo = {};
+  shifts.forEach(s => {
+    const missing = [];
+    if (!s.name.trim()) missing.push('שם');
+    const iv = interval(s.start, s.end);
+    if (!iv) missing.push(!s.start && !s.end ? 'שעת התחלה וסיום' : !s.start ? 'שעת התחלה' : 'שעת סיום');
+    const req = Number(s.required);
+    if (!(req >= 1)) missing.push('מספר עובדים נדרש');
+    shiftInfo[s.id] = { s, iv, req: req >= 1 ? req : null, missing };
+  });
+
+  // double bookings: same employee in two overlapping shifts
+  const doubleBooked = {}; // key -> other shift name
+  employees.forEach(e => {
+    const mine = shifts.filter(s => assign.has(key(e.id, s.id)) && shiftInfo[s.id].iv);
+    for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
+      const a = shiftInfo[mine[i].id].iv, b = shiftInfo[mine[j].id].iv;
+      if (a[0] < b[1] && b[0] < a[1]) {
+        doubleBooked[key(e.id, mine[i].id)] = shiftName(mine[j]);
+        doubleBooked[key(e.id, mine[j].id)] = shiftName(mine[i]);
+      }
+    }
+  });
+
+  const coversShift = (win, iv) => win && iv && win[0] <= iv[0] && win[1] >= iv[1];
+
+  let cntOk = 0, cntUnder = 0, cntConflicts = 0, cntMissing = 0;
+  const cards = shifts.map(s => {
+    const info = shiftInfo[s.id];
+    const assigned = employees.filter(e => assign.has(key(e.id, s.id)));
+    const lines = [];
+    let valid = 0, unverified = 0, conflicts = 0;
+
+    if (info.missing.length) {
+      lines.push(['warn', `חסר מידע במשמרת: ${info.missing.join(', ')}. השלימו אותו בשלב 1 כדי שאפשר יהיה לבדוק את המשמרת.`]);
+    }
+
+    assigned.forEach(e => {
+      const ei = empInfo[e.id];
+      const k = key(e.id, s.id);
+      const n = esc(empName(e));
+      if (!e.available) {
+        lines.push(['bad', `${n} שובץ/ה אבל סומן/ה כלא זמין/ה היום.`]);
+        cellMarks[k] = 'bad'; conflicts++;
+      } else if (!ei.win) {
+        lines.push(['warn', `${n}: חסרות שעות זמינות, לכן אי אפשר לוודא שהוא/היא זמין/ה. לא נספר/ת באיוש.`]);
+        cellMarks[k] = 'warn'; unverified++;
+      } else if (!info.iv) {
+        lines.push(['warn', `${n}: אי אפשר לבדוק זמינות כי חסרות שעות המשמרת.`]);
+        cellMarks[k] = 'warn'; unverified++;
+      } else if (!coversShift(ei.win, info.iv)) {
+        lines.push(['bad', `${n} זמין/ה רק ${range(e.from, e.to)}, והמשמרת היא ${range(s.start, s.end)}.`]);
+        cellMarks[k] = 'bad'; conflicts++;
+      } else if (doubleBooked[k]) {
+        lines.push(['bad', `${n} שובץ/ה גם למשמרת "${esc(doubleBooked[k])}" שחופפת בשעות. לא נספר/ת עד שתוחלט משמרת אחת.`]);
+        cellMarks[k] = 'bad'; conflicts++;
+      } else {
+        lines.push(['ok', `${n} – זמין/ה (${range(e.from, e.to)}).`]);
+        valid++;
+      }
+    });
+
+    if (!assigned.length) lines.push(['bad', 'לא שובץ אף עובד למשמרת.']);
+
+    let status, badge;
+    const canCount = info.iv && info.req;
+    if (canCount && valid < info.req) {
+      status = 'bad';
+      const lack = info.req - valid;
+      badge = `לא מאוישת – חסר${lack > 1 ? 'ים' : ''} ${lack}`;
+      cntUnder++;
+    } else if (conflicts) {
+      status = 'bad'; badge = 'יש שיבוץ לא תקין';
+    } else if (!canCount || unverified) {
+      status = 'warn'; badge = 'חסר מידע – לא נבדק עד הסוף';
+    } else {
+      status = 'ok'; badge = 'תקינה';
+    }
+    if (status === 'ok') cntOk++;
+    if (status === 'warn' || info.missing.length || unverified) cntMissing++;
+    cntConflicts += conflicts;
+
+    if (canCount && valid > info.req) {
+      lines.push(['warn', `שובצו ${valid} עובדים זמינים, יותר מה-${info.req} הנדרשים.`]);
+    }
+
+    // suggestions for understaffed shifts
+    let suggest = '';
+    if (status === 'bad' && canCount && valid < info.req) {
+      const free = employees.filter(e => {
+        if (assign.has(key(e.id, s.id))) return false;
+        const ei = empInfo[e.id];
+        if (!e.available || !coversShift(ei.win, info.iv)) return false;
+        // not busy in an overlapping shift
+        return !shifts.some(o => o.id !== s.id && assign.has(key(e.id, o.id)) && shiftInfo[o.id].iv &&
+          shiftInfo[o.id].iv[0] < info.iv[1] && info.iv[0] < shiftInfo[o.id].iv[1]);
+      });
+      suggest = free.length
+        ? `עובדים זמינים לכל המשמרת שאינם משובצים בשעות האלה: <b>${free.map(e => esc(empName(e))).join(', ')}</b>`
+        : 'אין עובד פנוי שהזמינות שלו מכסה את כל המשמרת. צריך לגייס עובד נוסף או לשנות את שעות המשמרת.';
+    }
+
+    const countTxt = canCount ? `${valid} מתוך ${info.req} מאוישים` : 'אי אפשר לחשב איוש';
+    return `
+      <div class="shift-result ${status}">
+        <h3>${esc(shiftName(s))} <span class="unavail-text">${s.start || '?'}–${s.end || '?'} · ${countTxt}</span>
+          <span class="badge ${status}">${badge}</span></h3>
+        <ul>${lines.map(([c, t]) => `<li class="li-${c}">${t}</li>`).join('')}</ul>
+        ${suggest ? `<div class="suggest">${suggest}</div>` : ''}
+      </div>`;
+  });
+
+  // employees with missing info that aren't assigned anywhere
+  const empWarnings = employees.filter(e => empInfo[e.id].missing.length).map(e =>
+    `<li class="li-warn">${esc(empName(e))}: חסר ${empInfo[e.id].missing.join(' ו')}.</li>`);
+
+  const allOk = cntOk === shifts.length && !empWarnings.length;
+  const banner = allOk
+    ? '<div class="banner ok">✔ השיבוץ תקין: כל המשמרות מאוישות ואף עובד לא שובץ כשאינו זמין.</div>'
+    : (cntUnder || cntConflicts)
+      ? '<div class="banner bad">✖ נמצאו בעיות בשיבוץ. הפרטים מופיעים לפי משמרת.</div>'
+      : '<div class="banner warn">! לא נמצאו בעיות במה שנבדק, אבל חסר מידע ולכן הבדיקה לא שלמה.</div>';
+
+  resultsEl.innerHTML = `
+    ${banner}
+    <div class="summary">
+      <div class="stat ok"><b>${cntOk}</b>משמרות תקינות</div>
+      <div class="stat bad"><b>${cntUnder}</b>משמרות לא מאוישות</div>
+      <div class="stat bad"><b>${cntConflicts}</b>שיבוצים של עובד לא זמין / כפול</div>
+      <div class="stat warn"><b>${cntMissing + empWarnings.length}</b>פריטים עם מידע חסר</div>
+    </div>
+    ${cards.join('')}
+    ${empWarnings.length ? `<div class="shift-result warn"><h3>עובדים עם מידע חסר</h3><ul>${empWarnings.join('')}</ul></div>` : ''}
+    <p class="legend">כללי הבדיקה: עובד נספר באיוש רק אם הוא זמין היום, שעות הזמינות שלו מכסות את כל המשמרת, והוא לא משובץ למשמרת אחרת חופפת. משמרת לא מאוישת היא משמרת שמספר העובדים שנספרו בה קטן מהנדרש. התאים האדומים והצהובים בטבלת השיבוץ מסמנים את השיבוצים הבעייתיים.</p>`;
+
+  renderGrid(cellMarks);
+  document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- events ---------- */
+function bindTable(tableId, list, onStructural) {
+  const tb = document.querySelector(`#${tableId} tbody`);
+  tb.addEventListener('input', ev => {
+    const tr = ev.target.closest('tr'); const f = ev.target.dataset.f;
+    if (!tr || !f) return;
+    const item = list().find(x => x.id == tr.dataset.id);
+    if (f === 'available') return;
+    item[f] = f === 'required' ? (ev.target.value === '' ? '' : Number(ev.target.value)) : ev.target.value;
+    ev.target.classList.toggle('missing', f === 'required' ? !(item[f] >= 1) : !String(item[f]).trim());
+    markStale();
+  });
+  tb.addEventListener('change', ev => {
+    const tr = ev.target.closest('tr'); const f = ev.target.dataset.f;
+    if (!tr || !f) return;
+    const item = list().find(x => x.id == tr.dataset.id);
+    if (f === 'available') { item.available = ev.target.value === 'yes'; onStructural(); }
+    renderGrid();
+    markStale();
+  });
+  tb.addEventListener('click', ev => {
+    if (!ev.target.classList.contains('del')) return;
+    const id = Number(ev.target.closest('tr').dataset.id);
+    const arr = list();
+    arr.splice(arr.findIndex(x => x.id === id), 1);
+    [...assign].forEach(k => { const [e, s] = k.split('|').map(Number); if (e === id || s === id) assign.delete(k); });
+    onStructural(); renderGrid(); markStale();
+  });
+}
+bindTable('shiftsTable', () => shifts, renderShifts);
+bindTable('empTable', () => employees, renderEmployees);
+
+document.getElementById('grid').addEventListener('change', ev => {
+  const k = ev.target.dataset.k; if (!k) return;
+  ev.target.checked ? assign.add(k) : assign.delete(k);
+  ev.target.closest('td').className = '';
+  markStale();
+});
+document.getElementById('addShift').onclick = () => {
+  shifts.push({ id: uid(), name: '', start: '', end: '', required: 1 });
+  renderShifts(); renderGrid(); markStale();
+};
+document.getElementById('addEmp').onclick = () => {
+  employees.push({ id: uid(), name: '', available: true, from: '', to: '' });
+  renderEmployees(); renderGrid(); markStale();
+};
+document.getElementById('clearAll').onclick = () => {
+  shifts = []; employees = []; assign = new Set(); checkedOnce = false;
+  document.getElementById('resultsCard').hidden = true;
+  renderAll();
+};
+document.querySelectorAll('[data-sample]').forEach(b => b.onclick = () => loadSample(b.dataset.sample));
+document.getElementById('checkBtn').onclick = runCheck;
+
+loadSample('ok');
+</script>
+</body>
+</html>
