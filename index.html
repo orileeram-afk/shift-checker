@@ -6,19 +6,22 @@
 <title>בדיקת שיבוץ משמרות</title>
 <style>
   :root {
-    --bg: #f4f6fb;
+    /* palette: deep navy text, one bright blue for actions, warm off-white surfaces */
+    --bg: #fbfaf9;
+    --sand: #f2eee9;
     --card: #ffffff;
-    --text: #1e2433;
-    --muted: #6b7385;
-    --border: #e4e8f0;
-    --primary: #5b5bd6;
-    --primary-2: #8b5cf6;
-    --primary-soft: #eef0ff;
-    --ok: #15803d;   --ok-bg: #e8f7ee;   --ok-line: #22c55e;
-    --bad: #c62828;  --bad-bg: #fdeeee;  --bad-line: #ef4444;
-    --warn: #a15c07; --warn-bg: #fff5dc; --warn-line: #f59e0b;
-    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 10px 28px rgba(16,24,40,.07);
-    --radius: 18px;
+    --text: #201c44;
+    --muted: #6b6a80;
+    --border: #ebe7e1;
+    --primary: #299dff;
+    --primary-2: #299dff;
+    --primary-dark: #1584e6;
+    --primary-soft: #e1f1ff;
+    --ok: #13795b;   --ok-bg: #e6f6ef;   --ok-line: #2fb985;
+    --bad: #c2334d;  --bad-bg: #fdecef;  --bad-line: #ee5a72;
+    --warn: #9a5b00; --warn-bg: #fff4dc; --warn-line: #f5a524;
+    --shadow: 0 1px 2px rgba(32,28,68,.04), 0 8px 24px rgba(32,28,68,.06);
+    --radius: 20px;
   }
   * { box-sizing: border-box; }
   body {
@@ -368,23 +371,210 @@
     .hol { font-size: 9.5px; padding: 0 3px; }
     .cal-status span { display: none; }
   }
+
+  /* =====================================================================
+     v4 theme: clean SaaS look (white nav, light hero, pill buttons, line icons)
+     ===================================================================== */
+  body { font-family: "Segoe UI", "Rubik", "Assistant", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  h2 { font-weight: 600; letter-spacing: -.2px; }
+  svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .tdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+
+  html { scroll-behavior: smooth; }
+  #how, #login, section.card { scroll-margin-top: 84px; }
+  /* top navigation (login + app) */
+  .site-nav { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+  .nav-inner { max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: var(--text); letter-spacing: -.3px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--text); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+  .brand-mark svg.i { width: 19px; height: 19px; stroke-width: 2; }
+  .nav-actions { margin-right: auto; display: flex; gap: 10px; align-items: center; }
+  .btn-solid, .btn-outline {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; cursor: pointer;
+    font: inherit; font-weight: 600; font-size: 15px; padding: 10px 24px; border-radius: 999px; transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .btn-solid { background: var(--primary); color: #fff; border: 1.5px solid var(--primary); }
+  .btn-solid:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary-soft); }
+  .btn-lg { padding: 14px 34px; font-size: 17px; }
+
+  /* login hero */
+  header.hero { background: var(--bg); color: var(--text); padding: 64px 24px 56px; overflow: visible; }
+  header.hero::before, header.hero::after { display: none; }
+  .hero-inner { max-width: 1120px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .eyebrow { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: .4px; margin-bottom: 14px; display: block; }
+  .hero h1 { font-size: 46px; font-weight: 500; line-height: 1.18; letter-spacing: -.8px; margin: 0 0 18px; }
+  .hero p { font-size: 17px; color: var(--muted); opacity: 1; max-width: 520px; }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+
+  /* decorative schedule preview */
+  .preview { background: #fff; border-radius: 24px; box-shadow: 0 24px 60px rgba(32,28,68,.12); padding: 18px; border: 1px solid var(--border); }
+  .pv-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+  .pv-head b { color: var(--text); font-size: 14px; }
+  .pv-chip { background: var(--primary-soft); color: var(--primary-dark); font-weight: 600; border-radius: 999px; padding: 3px 12px; font-size: 12px; }
+  .pv-grid { display: grid; grid-template-columns: 74px repeat(3, 1fr); gap: 6px; font-size: 11.5px; }
+  .pv-grid .h { color: var(--muted); text-align: center; padding: 2px 0; }
+  .pv-grid .n { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .pv-grid .n i { width: 22px; height: 22px; border-radius: 50%; display: inline-block; flex: none; }
+  .pv-c { border-radius: 9px; padding: 6px 7px; line-height: 1.35; }
+  .pv-c small { display: block; opacity: .75; direction: ltr; text-align: right; }
+  .pv-m { background: #e6f6ef; color: #13795b; } .pv-e { background: #e1f1ff; color: #1263b0; }
+  .pv-n { background: #efeaff; color: #5b3fc4; } .pv-x { background: #fdecef; color: #c2334d; border: 1px dashed #f3a8b5; }
+  .pv-0 { background: #f6f4f1; }
+  .pv-foot { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  .pv-foot span { border-radius: 999px; padding: 3px 10px; font-weight: 600; }
+
+  /* how-it-works strip */
+  .how { background: #fff; padding: 56px 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .how h2 { justify-content: center; font-size: 32px; font-weight: 500; margin: 0 0 40px; }
+  .how-steps { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; position: relative; }
+  .how-steps::before { content: ""; position: absolute; top: 32px; right: 12%; left: 12%; height: 1px; background: var(--border); }
+  .how-step { text-align: center; position: relative; }
+  .how-ico { width: 64px; height: 64px; border-radius: 16px; background: var(--sand); color: var(--text); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+  .how-ico svg.i { width: 28px; height: 28px; stroke-width: 1.5; }
+  .how-step b { display: block; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .how-step span { color: var(--muted); font-size: 14px; }
+
+  /* login cards */
+  .login-section { padding: 56px 16px 64px; }
+  .login-section > h2 { justify-content: center; font-size: 32px; font-weight: 500; margin: 0 0 8px; }
+  .login-section > p { text-align: center; color: var(--muted); margin: 0 0 30px; }
+  .login-wrap { margin: 0 auto; padding: 0; max-width: 900px; }
+  .login-card { border-radius: 24px; padding: 30px; border: 1px solid var(--border); }
+  .login-card .big-ico { width: 56px; height: 56px; border-radius: 16px; }
+  .login-card.mgr .big-ico, .login-card.emp .big-ico { background: var(--primary-soft); color: var(--primary-dark); }
+  .login-card.mgr .big-ico { background: var(--sand); color: var(--text); }
+  .login-card .big-ico svg.i { width: 28px; height: 28px; }
+  .login-card h2 { font-size: 22px; }
+  .login-card ul { list-style: none; padding: 0; }
+  .login-card li { padding-right: 24px; position: relative; margin: 6px 0; }
+  .login-card li::before { content: "✓"; position: absolute; right: 0; color: var(--primary); font-weight: 700; }
+
+  /* primary / secondary buttons in the app */
+  button.primary, button.join, .tabs button.active, #grid input[type=checkbox]:checked, .step, .mychip { background-image: none; }
+  button.primary { background: var(--primary); box-shadow: none; font-weight: 600; }
+  button.primary:hover { background: var(--primary-dark); box-shadow: 0 8px 20px rgba(41,157,255,.25); transform: none; }
+  button { border-radius: 999px; }
+  button:hover { background: #f6f4f1; }
+  button.add { border: 1.5px dashed #9fd0ff; background: #f3f9ff; color: var(--primary-dark); }
+  button.add:hover { background: var(--primary-soft); }
+  button.join { background: var(--primary); }
+  button.join:hover { background: var(--primary-dark); }
+  button.del { border-radius: 8px; }
+
+  /* app top bar + tabs */
+  .topbar { display: none; }
+  .app-main { margin-top: 0; padding-top: 28px; max-width: 1120px; }
+  main { margin-top: 0; }
+  .role-pill { background: var(--sand); color: var(--text); border: none; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  .tabs { display: flex; background: transparent; box-shadow: none; border-radius: 0; padding: 0; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 26px; width: 100%; }
+  .tabs button { display: inline-flex; align-items: center; gap: 8px; border-radius: 0; padding: 12px 22px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 600; }
+  .tabs button:hover { background: transparent; color: var(--text); }
+  .tabs button.active { background: transparent; color: var(--text); box-shadow: none; border-bottom-color: var(--text); }
+
+  /* cards, headings, step badges */
+  section.card { border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(32,28,68,.03); padding: 26px 30px; }
+  .step { background: var(--primary-soft); color: var(--primary-dark); box-shadow: none; border-radius: 12px; width: 38px; height: 38px; font-weight: 700; }
+  .step svg.i { width: 20px; height: 20px; }
+  .hint { padding-right: 50px; }
+  thead th { background: #f8f6f3; color: var(--muted); }
+  tbody tr:hover td { background: #fcfbf9; }
+  #grid thead th { background: #f8f6f3; }
+  .grid-wrap { border-radius: 16px; }
+  input[type=text], input[type=time], input[type=number], select { border-radius: 10px; border-color: #e3ded7; }
+  #grid input[type=checkbox] { border-color: #d6d1ca; border-radius: 8px; }
+  #grid input[type=checkbox]:checked { background: var(--primary); }
+  .sample-btn { border-radius: 16px; }
+  .sample-btn:hover { border-color: #9fd0ff; }
+  .suggest, .notice { background: #f3f9ff; color: #1f3b5c; }
+  .legend, .month-hols, .avail-form, .kpi { background: #f8f6f3; }
+  .kpi b { color: var(--text); }
+  .goto { color: var(--primary-dark); }
+
+  /* calendar */
+  .cal-day { border-radius: 14px; border-color: var(--border); }
+  .cal-day:hover { border-color: #9fd0ff; }
+  .cal-day.shabbat { background: #faf8f5; }
+  .cal-day.past { background: #fcfbfa; }
+  .cal-day.window { border-color: #bfe0ff; }
+  .cal-day.today { border: 2px solid var(--primary); }
+  .cal-day.selected { box-shadow: 0 0 0 3px var(--primary-soft); border-color: var(--primary); }
+  .mychip { background: var(--primary); }
+  .es-card { border-radius: 16px; }
+  .es-card.mine { border-color: #9fd0ff; background: #f5faff; }
+  .person.me { background: var(--primary-soft); }
+  .up-item:hover { border-color: #9fd0ff; }
+
+  /* time-of-day chips: calm pastel blocks */
+  .tod-morning { background: #e6f6ef; color: #13795b; }
+  .tod-noon    { background: #fff4dc; color: #9a5b00; }
+  .tod-evening { background: #e1f1ff; color: #1263b0; }
+  .tod-night   { background: #efeaff; color: #5b3fc4; }
+
+  footer { padding: 28px 16px 36px; border-top: 1px solid var(--border); background: #fff; }
+
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 34px; }
+    .how-steps { grid-template-columns: repeat(2, 1fr); }
+    .how-steps::before { display: none; }
+  }
 </style>
 </head>
 <body>
 
 <!-- ======================= LOGIN ======================= -->
 <div id="loginView">
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <span class="brand"><span class="brand-mark"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span>בדיקת שיבוץ משמרות</span>
+      <div class="nav-actions">
+        <a class="btn-outline" href="#how">איך זה עובד</a>
+        <a class="btn-solid" href="#login">כניסה למערכת</a>
+      </div>
+    </div>
+  </nav>
   <header class="hero">
     <div class="hero-inner">
-      <span class="hero-badge">🗓️ ניהול ובדיקת שיבוץ משמרות</span>
-      <h1>בדיקת שיבוץ משמרות</h1>
-      <p>מנהלים משבצים ובודקים בלחיצה אחת שאין משמרת חסרה ואין עובד ששובץ כשאינו זמין. עובדים רואים את הלוח, מעדכנים זמינות ונרשמים למשמרות עד שבוע קדימה.</p>
+      <div>
+        <span class="eyebrow">כלי לבדיקת סידור עבודה לעסקים קטנים</span>
+        <h1>כל המשמרות מאוישות,<br>בלי הפתעות בתחילת היום</h1>
+        <p>מנהלים משבצים ובודקים בלחיצה אחת שאין משמרת חסרה ואין עובד ששובץ כשאינו זמין. עובדים רואים את הלוח, מעדכנים זמינות ונרשמים למשמרות עד שבוע קדימה.</p>
+        <div class="hero-cta">
+          <a class="btn-solid btn-lg" href="#login">כניסה למערכת</a>
+          <a class="btn-outline btn-lg" href="#how">איך זה עובד</a>
+        </div>
+      </div>
+      <div class="preview" aria-hidden="true">
+        <div class="pv-head"><b>לוח שיבוץ – יום ראשון</b><span class="pv-chip">בדיקת השיבוץ</span></div>
+        <div class="pv-grid">
+          <span></span><span class="h">בוקר</span><span class="h">צהריים</span><span class="h">ערב</span>
+          <span class="n"><i style="background:hsl(205,62%,52%)"></i>דנה</span><span class="pv-c pv-m">משובצת<small>07:00–15:00</small></span><span class="pv-c pv-0"></span><span class="pv-c pv-0"></span>
+          <span class="n"><i style="background:hsl(140,52%,48%)"></i>יוסי</span><span class="pv-c pv-x">לא זמין<small>09:00–17:00</small></span><span class="pv-c pv-0"></span><span class="pv-c pv-0"></span>
+          <span class="n"><i style="background:hsl(275,52%,58%)"></i>מיכל</span><span class="pv-c pv-0"></span><span class="pv-c pv-0"></span><span class="pv-c pv-e">משובצת<small>15:00–23:00</small></span>
+          <span class="n"><i style="background:hsl(25,72%,56%)"></i>עומר</span><span class="pv-c pv-0"></span><span class="pv-c pv-n">מוצע<small>11:00–19:00</small></span><span class="pv-c pv-0"></span>
+        </div>
+        <div class="pv-foot"><span style="background:#fff4dc;color:#9a5b00">! בוקר: 1 מתוך 3</span><span style="background:#fdecef;color:#c2334d">✕ יוסי לא זמין</span><span style="background:#efeaff;color:#5b3fc4">הצעה: לשבץ את עומר</span></div>
+      </div>
     </div>
   </header>
+  <section class="how" id="how">
+    <h2>תהליך פשוט שמוביל לשיבוץ תקין</h2>
+    <div class="how-steps">
+      <div class="how-step"><span class="how-ico"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><b>מגדירים משמרות</b><span>שעות, מספר עובדים נדרש וסטטוס לכל משמרת</span></div>
+      <div class="how-step"><span class="how-ico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>מעדכנים זמינות</b><span>כל עובד מעדכן שעות ואילוצים בעצמו</span></div>
+      <div class="how-step"><span class="how-ico"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg></span><b>משבצים</b><span>מסמנים מי עובד בכל משמרת, גם באופן חלקי</span></div>
+      <div class="how-step"><span class="how-ico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg></span><b>בודקים בלחיצה</b><span>משמרות חסרות, עובדים לא זמינים והצעות לתיקון</span></div>
+    </div>
+  </section>
+  <section class="login-section" id="login">
+  <h2>כניסה למערכת</h2>
+  <p>בחרו איך להיכנס. אין צורך בהרשמה או בסיסמה.</p>
   <div class="login-wrap">
     <div class="login-grid">
       <div class="login-card emp">
-        <span class="big-ico">👩‍🍳</span>
+        <span class="big-ico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.1-6.5 8-6.5s7 2.3 8 6.5"/></svg></span>
         <h2>כניסת עובדים</h2>
         <ul>
           <li>צפייה בלוח המשמרות, כולל משמרות עבר</li>
@@ -396,7 +586,7 @@
         <button class="primary" id="loginEmp">כניסה כעובד/ת</button>
       </div>
       <div class="login-card mgr">
-        <span class="big-ico">🧑‍💼</span>
+        <span class="big-ico"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg></span>
         <h2>כניסת מנהל</h2>
         <ul>
           <li>צפייה בכל העובדים ובכל המשמרות</li>
@@ -408,27 +598,28 @@
     </div>
     <p class="login-note">זהו אבטיפוס: אין סיסמאות, והנתונים נשמרים רק בדפדפן הזה. בגרסה אמיתית כל משתמש יזדהה וההרשאות ייאכפו בשרת.</p>
   </div>
+  </section>
 </div>
 
 <!-- ======================= APP ======================= -->
 <div id="appView" hidden>
-  <div class="topbar">
-    <div class="topbar-inner">
-      <h1>🗓️ בדיקת שיבוץ משמרות</h1>
-      <div class="who"><span class="role-pill" id="whoPill"></span><button id="logout">יציאה</button></div>
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <span class="brand"><span class="brand-mark"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span>בדיקת שיבוץ משמרות</span>
+      <div class="nav-actions"><span class="role-pill" id="whoPill"></span><button class="btn-outline" id="logout">יציאה</button></div>
     </div>
-  </div>
+  </nav>
 
   <main class="app-main">
     <div class="tabs" id="mgrTabs" hidden>
-      <button data-tab="board" class="active">📅 לוח שיבוצים</button>
-      <button data-tab="roster">👥 מאגר עובדים</button>
-      <button data-tab="sandbox">🧪 בודק עם דוגמאות</button>
+      <button data-tab="board" class="active"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>לוח שיבוצים</button>
+      <button data-tab="roster"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>מאגר עובדים</button>
+      <button data-tab="sandbox"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg>בודק עם דוגמאות</button>
     </div>
 
     <!-- roster management (manager) -->
     <section class="card" id="rosterCard" hidden>
-      <h2><span class="step">👥</span> מאגר העובדים</h2>
+      <h2><span class="step"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg></span> מאגר העובדים</h2>
       <p class="hint">זו הרשימה שממנה בוחרים עובדים בשיבוץ ובמסך הכניסה. כאן מוסיפים עובד, משנים שם או מסירים עובד, וקובעים את הזמינות הרגילה שלו. הזמינות הרגילה היא ברירת המחדל לכל יום חדש.</p>
       <table id="rosterTable">
         <thead><tr><th>שם העובד</th><th>זמינות רגילה</th><th>משעה</th><th>עד שעה</th><th>משמרות בלוח</th><th></th></tr></thead>
@@ -443,7 +634,7 @@
     <!-- calendar -->
     <section class="card" id="calCard">
       <div class="cal-head">
-        <h2><span class="step">📅</span> <span id="calTitle"></span> <span class="heb-range" id="calHeb"></span></h2>
+        <h2><span class="step"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span> <span id="calTitle"></span> <span class="heb-range" id="calHeb"></span></h2>
         <div class="cal-nav">
           <button id="calPrev" title="החודש הקודם">→</button>
           <button id="calToday">היום</button>
@@ -503,7 +694,7 @@
         <p class="hint">סמנו לכל משמרת את העובדים ששובצו אליה.</p>
         <div class="grid-wrap"><table id="grid"></table></div>
         <div class="check-wrap">
-          <button class="primary" id="checkBtn">🔍 בדיקת השיבוץ</button>
+          <button class="primary" id="checkBtn">בדיקת השיבוץ</button>
           <p>הבדיקה רצה בדפדפן בלבד. שום מידע לא נשלח לשום מקום.</p>
         </div>
       </section>
@@ -545,10 +736,11 @@ function timeOfDay(start) {
   const m = toMin(start);
   if (m === null) return { cls: 'unknown', icon: '•', label: 'ללא שעה' };
   const h = Math.floor(m / 60);
-  if (h >= 5 && h < 11) return { cls: 'morning', icon: '🌅', label: 'בוקר' };
-  if (h >= 11 && h < 15) return { cls: 'noon', icon: '☀️', label: 'צהריים' };
-  if (h >= 15 && h < 21) return { cls: 'evening', icon: '🌆', label: 'ערב' };
-  return { cls: 'night', icon: '🌙', label: 'לילה' };
+  const dot = '<i class="tdot"></i>';
+  if (h >= 5 && h < 11) return { cls: 'morning', icon: dot, label: 'בוקר' };
+  if (h >= 11 && h < 15) return { cls: 'noon', icon: dot, label: 'צהריים' };
+  if (h >= 15 && h < 21) return { cls: 'evening', icon: dot, label: 'ערב' };
+  return { cls: 'night', icon: dot, label: 'לילה' };
 }
 function avatar(e) {
   const name = (e.name || '').trim();
@@ -923,7 +1115,7 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
     const tod = timeOfDay(s.start);
     return `
       <div class="shift-result ${status}">
-        <h3><span class="tod tod-${tod.cls}">${tod.icon}</span> ${esc(shiftName(s))} <span class="unavail-text">${range(s.start || '?', s.end || '?')}</span>
+        <h3><span class="tod tod-${tod.cls}">${tod.icon} ${tod.label}</span> ${esc(shiftName(s))} <span class="unavail-text">${range(s.start || '?', s.end || '?')}</span>
           ${s.status === 'boost' ? '<span class="boost">📈 תגבור</span>' : ''}
           <span class="badge ${status}">${badge}</span></h3>
         <div class="meter ${status}"><div class="bar"><span style="width:${pct}%"></span></div>${countTxt}</div>
