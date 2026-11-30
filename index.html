@@ -730,6 +730,59 @@
 
   footer { background: #fff; border-top: 1px solid var(--border); color: var(--muted); }
 
+  /* =====================================================================
+     symmetry: equal columns everywhere, content never stretches a column
+     ===================================================================== */
+  .cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cal-day { min-width: 0; height: 104px; min-height: 0; overflow: hidden; }
+  .cal-day .dnum { min-width: 0; }
+  .cal-status { min-width: 0; width: 100%; }
+  .cal-status > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-day .hol, .cal-day .lock-chip { max-width: 100%; display: block; }
+  .cal-legend { justify-content: center; }
+  .cal-head h2 { margin-left: auto; }
+
+  /* tables: fixed layout with the same column widths in every row */
+  #shiftsTable, #empTable, #rosterTable { table-layout: fixed; }
+  #shiftsTable input, #shiftsTable select, #empTable input, #empTable select, #rosterTable input, #rosterTable select { width: 100%; min-width: 0; }
+  #shiftsTable th:nth-child(1) { width: 24%; } #shiftsTable th:nth-child(2), #shiftsTable th:nth-child(3) { width: 15%; }
+  #shiftsTable th:nth-child(4) { width: 13%; } #shiftsTable th:nth-child(5) { width: 25%; } #shiftsTable th:nth-child(6) { width: 8%; }
+  #empTable th:nth-child(1) { width: 25%; } #empTable th:nth-child(2) { width: 14%; } #empTable th:nth-child(3), #empTable th:nth-child(4) { width: 15%; }
+  #empTable th:nth-child(5) { width: 23%; } #empTable th:nth-child(6) { width: 8%; }
+  #rosterTable th:nth-child(1) { width: 28%; } #rosterTable th:nth-child(2) { width: 16%; } #rosterTable th:nth-child(3), #rosterTable th:nth-child(4) { width: 15%; }
+  #rosterTable th:nth-child(5) { width: 18%; } #rosterTable th:nth-child(6) { width: 8%; }
+  #shiftsTable td:last-child, #empTable td:last-child, #rosterTable td:last-child, #shiftsTable th:last-child, #empTable th:last-child, #rosterTable th:last-child { text-align: center; }
+  .emp-cell { min-width: 0; } .emp-cell select, .emp-cell input { min-width: 0 !important; }
+  .lock-ico { font-size: 14px; cursor: help; }
+
+  /* card grids: equal columns */
+  .summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .samples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .login-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mgr-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpi { min-width: 0; }
+  .upcoming { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .how-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .login-card { height: 100%; }
+  @media (max-width: 760px) {
+    .summary, .samples, .login-grid, .mgr-tools, .upcoming { grid-template-columns: minmax(0, 1fr); }
+    .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cal-day { height: 76px; }
+  }
+
+  /* one color per shift (time of day), used for shift labels everywhere */
+  .tod-morning, .mychip.mc-morning { background: #fef3c7; color: #92400e; }
+  .tod-noon,    .mychip.mc-noon    { background: #ffedd5; color: #9a3412; }
+  .tod-evening, .mychip.mc-evening { background: #e0e7ff; color: #3730a3; }
+  .tod-night,   .mychip.mc-night   { background: #334155; color: #f1f5f9; }
+  .mychip.mc-unknown { background: #e4e4e7; color: #3f3f46; }
+  .cal-status .mychip { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+  .cal-status:has(.mychip) { gap: 3px; }
+  .cal-legend .mychip { display: inline-block; padding: 1px 7px; }
+  .bh { border-bottom: 3px solid transparent; border-radius: 2px; }
+  .bh-morning { border-bottom-color: #fbbf24; } .bh-noon { border-bottom-color: #fb923c; } .bh-evening { border-bottom-color: #818cf8; } .bh-night { border-bottom-color: #334155; }
+
   /* assignment board (same look as the landing-page preview) */
   .board { background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 12px 32px -12px rgb(0 0 0 / .14); padding: 18px; }
   .board-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
@@ -1537,7 +1590,7 @@ function renderShifts() {
         <option value="boost" ${s.status === 'boost' ? 'selected' : ''}>📈 תגבור – צריך יותר עובדים</option>
         <option value="closed" ${s.status === 'closed' ? 'selected' : ''}>🚫 סגורה – אין עבודה</option>
       </select></td>
-      <td>${lk ? STARTED_TAG : '<button class="del" title="מחיקת משמרת">✕</button>'}</td>
+      <td>${lk ? '<span class="lock-ico" title="המשמרת כבר התחילה – לצפייה בלבד">🔒</span>' : '<button class="del" title="מחיקת משמרת">✕</button>'}</td>
     </tr>`;
   }).join('');
 }
@@ -1594,7 +1647,7 @@ function renderGrid(cellMarks = {}, r = null) {
   const suggested = new Set(r ? r.suggestKeys : []);
   let html = '<span></span>' + shifts.map(s => {
     const st = s.status === 'closed' ? '<span class="closed-tag">🚫 סגורה</span>' : s.status === 'boost' ? '<span class="boost">📈 תגבור</span>' : '';
-    return `<div class="bh ${s.status === 'closed' ? 'is-closed' : ''}"><b>${esc(shiftName(s))}</b><small>${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'} · נדרשים ${s.required || '?'}</small>${st}${startedHere(s) ? STARTED_TAG : ''}</div>`;
+    return `<div class="bh bh-${timeOfDay(s.start).cls} ${s.status === 'closed' ? 'is-closed' : ''}"><b>${esc(shiftName(s))}</b><small>${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'} · נדרשים ${s.required || '?'}</small>${st}${startedHere(s) ? STARTED_TAG : ''}</div>`;
   }).join('');
   html += employees.map(e => {
     const win = effWindow(e) === 'none' ? null : effWindow(e);
@@ -1881,7 +1934,7 @@ function renderCalendar() {
       if (nReq) status = `<span class="pending-tag sm">⏳ ${nReq} ${nReq > 1 ? 'בקשות' : 'בקשה'}</span>` + status;
     } else if (day && me) {
       const mine = day.shifts.filter(s => day.assign.includes(key(me.id, s.id)));
-      if (mine.length) status = `<div class="cal-status">${mine.map(s => `<span class="mychip">${timeOfDay(s.start).icon} ${esc(shiftName(s))}</span>`).join(' ')}</div>`;
+      if (mine.length) status = `<div class="cal-status">${mine.map(s => `<span class="mychip mc-${timeOfDay(s.start).cls}">${timeOfDay(s.start).icon} ${esc(shiftName(s))}</span>`).join(' ')}</div>`;
     }
     html += `<button class="${cls}" data-day="${k}">
       <span class="dnum"><b>${d.getDate()}</b><small>${esc(hebLabel)}</small></span>
@@ -1900,7 +1953,7 @@ function renderCalendar() {
     `<span><span class="sw" style="border:2px solid #c7caf6"></span>פתוח לשיבוץ (עד ${fmtShort.format(parseKey(LAST_KEY))})</span>` +
     (session.role === 'manager'
       ? `<span><span class="dot ok"></span> מאויש</span><span><span class="dot bad"></span> חסר איוש או בעיה (רק משמרות שעוד אפשר לשבץ)</span><span><span class="dot warn"></span> חסר מידע</span>`
-      : `<span><span class="mychip">🌅 משמרת</span> המשמרות שלך</span>`);
+      : `<span>המשמרות שלך: <span class="mychip mc-morning"><i class="tdot"></i> בוקר</span> <span class="mychip mc-noon"><i class="tdot"></i> צהריים</span> <span class="mychip mc-evening"><i class="tdot"></i> ערב</span> <span class="mychip mc-night"><i class="tdot"></i> לילה</span></span>`);
 
   const vac = (m === 6 || m === 7) ? `<li><span class="hol vacation">חופש גדול</span> 1.7–31.8 (חופשת הקיץ בבתי הספר, בקירוב)</li>` : '';
   document.getElementById('monthHols').innerHTML = monthHols.length || vac
@@ -2165,7 +2218,7 @@ function renderEmployeeDay(k) {
         <h4><span class="tod tod-${tod.cls}">${tod.icon} ${tod.label}</span> ${esc(shiftName(s))} <span class="unavail-text">${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'}</span>
           ${closed ? '<span class="closed-tag">🚫 סגורה</span>' : `<span class="badge ${people.length >= req ? 'ok' : 'bad'}">${people.length} מתוך ${req || '?'}</span>`}
           ${s.status === 'boost' && !closed ? '<span class="boost">📈 דרושים עוד עובדים</span>' : ''}</h4>
-        <div class="people">${people.length ? people.map(r => `<span class="person ${r.id === me.id ? 'me' : ''}">${avatar(r)}${esc(r.name)}${r.id === me.id ? ' (אני)' : ''}${(day.partial || []).includes(key(r.id, s.id)) ? ' · חלקי' : ''}</span>`).join('') : '<span class="unavail-text">עדיין אין משובצים</span>'}
+        <div class="people">${people.length ? people.map(r => `<span class="person ${r.id === me.id ? 'me' : ''}">${avatar(r)}${r.id === me.id ? 'אני' : esc(r.name)}${(day.partial || []).includes(key(r.id, s.id)) ? ' · חלקי' : ''}</span>`).join('') : '<span class="unavail-text">עדיין אין משובצים</span>'}
           ${ghosts ? `<span class="person">${ghosts} עובד/ים שהוסרו מהצוות</span>` : ''}</div>
         ${warnMine}
       </div>
