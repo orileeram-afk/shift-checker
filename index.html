@@ -799,11 +799,28 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
     const mine = shifts.filter(s => assign.has(key(e.id, s.id)) && shiftInfo[s.id].iv);
     for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
       if (overlaps(shiftInfo[mine[i].id].iv, shiftInfo[mine[j].id].iv)) {
-        doubleBooked[key(e.id, mine[i].id)] = shiftName(mine[j]);
-        doubleBooked[key(e.id, mine[j].id)] = shiftName(mine[i]);
+        doubleBooked[key(e.id, mine[i].id)] = mine[j];
+        doubleBooked[key(e.id, mine[j].id)] = mine[i];
       }
     }
   });
+
+  // employees who could take shift s: named, available for all of it, not assigned to it or to an overlapping shift
+  const freeFor = s => employees.filter(e => {
+    if (!e.name.trim() || assign.has(key(e.id, s.id))) return false;
+    if (!e.available || !coversShift(empInfo[e.id].win, shiftInfo[s.id].iv)) return false;
+    return !shifts.some(o => o.id !== s.id && assign.has(key(e.id, o.id)) && overlaps(shiftInfo[o.id].iv, shiftInfo[s.id].iv));
+  });
+  const hrsTxt = m => (Math.round(m / 6) / 10).toString();
+  // hours of the shift that an overlap does not cover
+  const leftOver = (ov, iv) => [ov[0] > iv[0] ? [iv[0], ov[0]] : null, ov[1] < iv[1] ? [ov[1], iv[1]] : null]
+    .filter(Boolean).map(g => range(minToTime(g[0]), minToTime(g[1]))).join(' ו-');
+  const doubleLine = (e, s, n) => {
+    const other = doubleBooked[key(e.id, s.id)];
+    const repl = freeFor(s);
+    const fix = repl.length ? ` הצעה: להשאיר את ${n} ב"${esc(shiftName(other))}" ולשבץ כאן את <b>${repl.map(r => esc(empName(r))).join(' או ')}</b>.` : '';
+    return `${n} שובץ/ה גם למשמרת "${esc(shiftName(other))}" שחופפת בשעות. לא נספר/ת באף אחת מהן עד שתוחלט משמרת אחת.${fix}`;
+  };
 
   let cntOk = 0, cntUnder = 0, cntConflicts = 0, cntMissing = 0;
   const cards = shifts.map(s => {
@@ -833,18 +850,18 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
         if (!ov) {
           lines.push(['bad', `${n} שובץ/ה חלקית, אבל אין חפיפה בין הזמינות (${range(minToTime(ei.win[0]), minToTime(ei.win[1]))}) לבין המשמרת.`]); cellMarks[k] = 'bad'; conflicts++;
         } else if (doubleBooked[k]) {
-          lines.push(['bad', `${n} שובץ/ה גם למשמרת "${esc(doubleBooked[k])}" שחופפת בשעות. לא נספר/ת עד שתוחלט משמרת אחת.`]); cellMarks[k] = 'bad'; conflicts++;
+          lines.push(['bad', doubleLine(e, s, n)]); cellMarks[k] = 'bad'; conflicts++;
         } else {
           partials.push(ov);
-          const hrs = h => (Math.round(h / 6) / 10).toString();
-          lines.push(['partial', `${n} – שיבוץ חלקי ${range(minToTime(ov[0]), minToTime(ov[1]))} (${hrs(ov[1] - ov[0])} מתוך ${hrs(info.iv[1] - info.iv[0])} שעות)${cons}.`]);
+          lines.push(['partial', `${n} – שיבוץ חלקי ${range(minToTime(ov[0]), minToTime(ov[1]))} (${hrsTxt(ov[1] - ov[0])} מתוך ${hrsTxt(info.iv[1] - info.iv[0])} שעות)${cons}.`]);
           cellMarks[k] = 'partial';
         }
       } else if (!coversShift(ei.win, info.iv)) {
-        const canPartial = overlapIv(ei.win, info.iv) ? ' אפשר לשבץ אותו/ה חלקית: בחרו "חלקי" בטבלת השיבוץ.' : '';
+        const pov = overlapIv(ei.win, info.iv);
+        const canPartial = pov ? ` אפשר לשבץ אותו/ה חלקית: בחרו "חלקי" בטבלת השיבוץ. גם אז יחסר כיסוי ב-${leftOver(pov, info.iv)}, ושם יידרש עובד אחר.` : '';
         lines.push(['bad', `${n} זמין/ה רק ${range(minToTime(ei.win[0]), minToTime(ei.win[1]))}${cons}, והמשמרת היא ${range(s.start, s.end)}.${canPartial}`]); cellMarks[k] = 'bad'; conflicts++;
       } else if (doubleBooked[k]) {
-        lines.push(['bad', `${n} שובץ/ה גם למשמרת "${esc(doubleBooked[k])}" שחופפת בשעות. לא נספר/ת עד שתוחלט משמרת אחת.`]); cellMarks[k] = 'bad'; conflicts++;
+        lines.push(['bad', doubleLine(e, s, n)]); cellMarks[k] = 'bad'; conflicts++;
       } else {
         lines.push(['ok', `${n} – זמין/ה (${range(minToTime(ei.win[0]), minToTime(ei.win[1]))})${cons}.`]); valid++;
       }
@@ -872,7 +889,8 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
     if (canCount && minCount < info.req) {
       const lack = info.req - minCount;
       status = 'bad'; cntUnder++;
-      badge = partials.length ? 'חסר כיסוי בחלק מהשעות' : `לא מאוישת – חסר${lack > 1 ? 'ים' : ''} ${lack}`;
+      const lackTxt = lack > 1 ? `חסרים ${lack} עובדים` : 'חסר עובד אחד';
+      badge = partials.length ? 'חסר כיסוי בחלק מהשעות' : valid ? `מאוישת חלקית – ${lackTxt}` : `לא מאוישת – ${lackTxt}`;
       if (partials.length) lines.push(['bad', `חסרים עובדים בשעות: ${gaps.map(g => `${range(minToTime(g.from), minToTime(g.to))} (${g.c} מתוך ${info.req})`).join(', ')}.`]);
     } else if (conflicts) {
       status = 'bad'; badge = 'יש שיבוץ לא תקין';
@@ -888,11 +906,7 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
 
     let suggest = '';
     if (status === 'bad' && canCount && minCount < info.req) {
-      const free = employees.filter(e => {
-        if (assign.has(key(e.id, s.id))) return false;
-        if (!e.available || !coversShift(empInfo[e.id].win, info.iv)) return false;
-        return !shifts.some(o => o.id !== s.id && assign.has(key(e.id, o.id)) && overlaps(shiftInfo[o.id].iv, info.iv));
-      });
+      const free = freeFor(s);
       suggest = free.length
         ? `עובדים זמינים לכל המשמרת שאינם משובצים בשעות האלה: <b>${free.map(e => esc(empName(e))).join(', ')}</b>`
         : 'אין עובד פנוי שהזמינות שלו מכסה את כל המשמרת. צריך לגייס עובד נוסף או לשנות את שעות המשמרת.';
