@@ -107,6 +107,8 @@
   input[type=text] { width: 100%; min-width: 120px; }
   input[type=number] { width: 80px; }
   input.missing { border-color: var(--warn-line); background: var(--warn-bg); }
+  .goto { color: var(--accent, #4f46e5); font-weight: 600; white-space: nowrap; }
+  .flash { outline: 3px solid var(--warn-line); outline-offset: 2px; }
   button {
     font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--border);
     background: #fff; padding: 7px 14px; color: var(--text); transition: background .15s, transform .15s, box-shadow .15s;
@@ -766,6 +768,9 @@ function overlapIv(win, iv) {
   }
   return best;
 }
+// link from a result line to the first missing field of a row in the editor
+const goto = (table, id) => `<a href="#" class="goto" data-table="${table}" data-id="${id}">עברו לשדה החסר ←</a>`;
+
 function evaluate(allShifts, employees, assign, partial = new Set()) {
   const cellMarks = {};
   const shifts = activeShifts(allShifts);          // closed shifts are not checked
@@ -830,7 +835,7 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
     let valid = 0, unverified = 0, conflicts = 0;
     const partials = [];
 
-    if (info.missing.length) lines.push(['warn', `חסר מידע במשמרת: ${info.missing.join(', ')}. השלימו אותו בשלב 1 כדי שאפשר יהיה לבדוק את המשמרת.`]);
+    if (info.missing.length) lines.push(['warn', `חסר מידע במשמרת: ${info.missing.join(', ')}. השלימו אותו בשלב 1 כדי שאפשר יהיה לבדוק את המשמרת. ${goto("shiftsTable", s.id)}`]);
 
     assigned.forEach(e => {
       const ei = empInfo[e.id];
@@ -842,7 +847,7 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
       } else if (ei.noTime) {
         lines.push(['bad', `${n}: אחרי האילוצים לא נשאר זמן זמינות${cons}.`]); cellMarks[k] = 'bad'; conflicts++;
       } else if (!ei.win) {
-        lines.push(['warn', `${n}: חסרות שעות זמינות, לכן אי אפשר לוודא שהוא/היא זמין/ה. לא נספר/ת באיוש.`]); cellMarks[k] = 'warn'; unverified++;
+        lines.push(['warn', `${n}: חסרות שעות זמינות, לכן אי אפשר לוודא שהוא/היא זמין/ה. לא נספר/ת באיוש. ${goto("empTable", e.id)}`]); cellMarks[k] = 'warn'; unverified++;
       } else if (!info.iv) {
         lines.push(['warn', `${n}: אי אפשר לבדוק זמינות כי חסרות שעות המשמרת.`]); cellMarks[k] = 'warn'; unverified++;
       } else if (partial.has(k)) {
@@ -928,7 +933,7 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
   });
 
   const empWarnings = employees.filter(e => empInfo[e.id].missing.length).map(e =>
-    `<li class="li-warn">${esc(empName(e))}: חסר ${empInfo[e.id].missing.join(' ו')}.</li>`);
+    `<li class="li-warn">${esc(empName(e))}: חסר ${empInfo[e.id].missing.join(' ו')}. ${goto("empTable", e.id)}</li>`);
   const allOk = cntOk === shifts.length && !empWarnings.length;
   const level = allOk ? 'ok' : (cntUnder || cntConflicts) ? 'bad' : 'warn';
   return { cards, empWarnings, cntOk, cntUnder, cntConflicts, cntMissing, allOk, level, cellMarks };
@@ -1133,6 +1138,15 @@ function runCheck(scroll = true) {
   renderGrid(r.cellMarks);
   if (scroll) document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+document.getElementById('results').addEventListener('click', ev => {
+  const a = ev.target.closest('.goto'); if (!a) return;
+  ev.preventDefault();
+  const tr = document.querySelector(`#${a.dataset.table} tr[data-id="${a.dataset.id}"]`); if (!tr) return;
+  const f = tr.querySelector('.missing') || tr.querySelector('input, select');
+  tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (f) { f.focus({ preventScroll: true }); f.classList.add('flash'); setTimeout(() => f.classList.remove('flash'), 1600); }
+});
 
 /* ---------- editor events ---------- */
 function bindTable(tableId, kind) {
