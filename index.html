@@ -1029,6 +1029,16 @@ const fmtMonth = new Intl.DateTimeFormat('he-IL', { month: 'long', year: 'numeri
 const fmtHebEn = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' });
 const fmtHebHe = new Intl.DateTimeFormat('he-u-ca-hebrew', { day: 'numeric', month: 'long' });
 const fmtHebMonthHe = new Intl.DateTimeFormat('he-u-ca-hebrew', { month: 'long', year: 'numeric' });
+// Hebrew year in letters without the thousands, e.g. 5787 -> תשפ״ז
+function hebYear(n) {
+  let v = n % 1000, s = '';
+  const H = [[400, 'ת'], [300, 'ש'], [200, 'ר'], [100, 'ק']];
+  for (const [val, ch] of H) while (v >= val) { s += ch; v -= val; }
+  if (v === 15) s += 'טו'; else if (v === 16) s += 'טז';
+  else { s += ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'][Math.floor(v / 10)] + ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'][v % 10]; }
+  return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳';
+}
+const hebMonthYear = d => fmtHebMonthHe.format(d).replace(/\d{4}/, y => hebYear(Number(y)));
 
 /* ---------- Hebrew calendar & Israeli holidays ---------- */
 const hebCache = {};
@@ -1835,7 +1845,7 @@ function renderCalendar() {
   const y = calMonth.getFullYear(), m = calMonth.getMonth();
   document.getElementById('calTitle').textContent = fmtMonth.format(calMonth);
   const last = new Date(y, m + 1, 0, 12);
-  const h1 = fmtHebMonthHe.format(calMonth), h2 = fmtHebMonthHe.format(last);
+  const h1 = hebMonthYear(calMonth), h2 = hebMonthYear(last);
   document.getElementById('calHeb').textContent = h1 === h2 ? h1 : `${h1.replace(/ \S+$/, '')} – ${h2}`;
 
   const start = addDays(calMonth, -calMonth.getDay());
