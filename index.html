@@ -607,11 +607,11 @@ function holidaysFor(date) {
     if (d === 21) add('הושענא רבה', 'moed');
     if (d === 22) add('שמחת תורה', 'chag');
   }
-  if (m === 'Kislev' && d >= 25) add(`חנוכה (נר ${d - 24})`, 'happy');
+  if (m === 'Kislev' && d >= 25) add(`חנוכה (יום ${d - 24})`, 'happy');
   if (m === 'Tevet') {
     const kislevLen = heb(addDays(date, -d)).d;          // last day of Kislev: 29 or 30
     const candle = kislevLen - 24 + d;
-    if (candle <= 8) add(`חנוכה (נר ${candle})`, 'happy');
+    if (candle <= 8) add(`חנוכה (יום ${candle})`, 'happy');
     if (d === 10) add('עשרה בטבת', 'fast');
   }
   if (m === 'Shevat' && d === 15) add('ט״ו בשבט', 'happy');
