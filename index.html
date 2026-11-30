@@ -6,124 +6,251 @@
 <title>בדיקת שיבוץ משמרות</title>
 <style>
   :root {
-    --bg: #f5f6f8;
+    --bg: #f4f6fb;
     --card: #ffffff;
-    --text: #1f2933;
-    --muted: #616e7c;
-    --border: #d9dee5;
-    --primary: #2457c5;
-    --ok: #1a7f4b;   --ok-bg: #e6f4ec;
-    --bad: #c0392b;  --bad-bg: #fbeaea;
-    --warn: #9a6400; --warn-bg: #fdf3dc;
+    --text: #1e2433;
+    --muted: #6b7385;
+    --border: #e4e8f0;
+    --primary: #5b5bd6;
+    --primary-2: #8b5cf6;
+    --primary-soft: #eef0ff;
+    --ok: #15803d;   --ok-bg: #e8f7ee;   --ok-line: #22c55e;
+    --bad: #c62828;  --bad-bg: #fdeeee;  --bad-line: #ef4444;
+    --warn: #a15c07; --warn-bg: #fff5dc; --warn-line: #f59e0b;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 10px 28px rgba(16,24,40,.07);
+    --radius: 18px;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; line-height: 1.5;
+    font-family: "Segoe UI", "Assistant", "Rubik", Arial, sans-serif; font-size: 15px; line-height: 1.55;
   }
-  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 20px 24px; }
-  header h1 { margin: 0 0 4px; font-size: 24px; }
-  header p { margin: 0; color: var(--muted); }
-  main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 60px; }
-  section.card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-    padding: 18px 20px; margin-bottom: 18px;
-  }
-  h2 { margin: 0 0 4px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
-  .step {
-    display: inline-flex; width: 26px; height: 26px; border-radius: 50%;
-    background: var(--primary); color: #fff; font-size: 14px; align-items: center; justify-content: center;
-  }
-  .hint { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; }
-  th { font-size: 13px; color: var(--muted); font-weight: 600; }
-  input[type=text], input[type=time], input[type=number], select {
-    font: inherit; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; background: #fff;
-  }
-  input[type=text] { width: 100%; min-width: 110px; }
-  input[type=number] { width: 70px; }
-  input.missing { border-color: var(--warn); background: var(--warn-bg); }
-  button {
-    font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--border);
-    background: #fff; padding: 6px 12px;
-  }
-  button:hover { background: #f0f2f5; }
-  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; padding: 10px 22px; font-size: 16px; }
-  button.primary:hover { background: #1c46a3; }
-  button.del { color: var(--bad); border-color: transparent; background: transparent; padding: 4px 8px; }
-  button.del:hover { background: var(--bad-bg); }
-  .row-actions { margin-top: 10px; }
-  .samples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .samples span { color: var(--muted); font-size: 14px; }
-  .grid-wrap { overflow-x: auto; }
-  #grid th, #grid td { text-align: center; }
-  #grid th:first-child, #grid td:first-child { text-align: right; }
-  #grid td.cell-bad { background: var(--bad-bg); }
-  #grid td.cell-warn { background: var(--warn-bg); }
-  #grid input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }
-  .shift-head small { display: block; color: var(--muted); font-weight: 400; }
-  .center { text-align: center; }
-  .unavail-text { color: var(--muted); font-size: 13px; }
 
-  /* results */
-  #results:empty { display: none; }
-  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0 16px; }
-  .stat { border-radius: 8px; padding: 10px 12px; border: 1px solid var(--border); }
-  .stat b { display: block; font-size: 24px; }
-  .stat.ok { background: var(--ok-bg); color: var(--ok); border-color: #bfe3cd; }
-  .stat.bad { background: var(--bad-bg); color: var(--bad); border-color: #f0c4c0; }
-  .stat.warn { background: var(--warn-bg); color: var(--warn); border-color: #efd9a6; }
-  .banner { border-radius: 8px; padding: 12px 14px; font-weight: 600; margin-top: 8px; }
-  .banner.ok { background: var(--ok-bg); color: var(--ok); }
-  .banner.bad { background: var(--bad-bg); color: var(--bad); }
-  .banner.warn { background: var(--warn-bg); color: var(--warn); }
-  .shift-result { border: 1px solid var(--border); border-right-width: 6px; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
-  .shift-result.ok { border-right-color: var(--ok); }
-  .shift-result.bad { border-right-color: var(--bad); }
-  .shift-result.warn { border-right-color: var(--warn); }
-  .shift-result h3 { margin: 0 0 6px; font-size: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  /* ---------- hero ---------- */
+  header.hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(135deg, #4338ca 0%, #6d28d9 55%, #c026d3 110%);
+    padding: 44px 24px 110px;
+  }
+  header.hero::before, header.hero::after {
+    content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,.22), rgba(255,255,255,0) 70%);
+  }
+  header.hero::before { width: 420px; height: 420px; top: -160px; left: -120px; }
+  header.hero::after  { width: 300px; height: 300px; bottom: -150px; right: 8%; }
+  .hero-inner { max-width: 1040px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28);
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 36px; line-height: 1.2; letter-spacing: -.3px; }
+  .hero p { margin: 0; max-width: 660px; font-size: 17px; opacity: .92; }
+  .hero-steps { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .hero-steps span {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 14px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+    padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(4px);
+  }
+  .hero-steps b {
+    display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center;
+    background: #fff; color: #5b21b6; font-size: 12px;
+  }
+
+  main { max-width: 1040px; margin: -72px auto 0; padding: 0 16px 80px; position: relative; z-index: 2; }
+  section.card {
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 22px 26px; margin-bottom: 20px; border: 1px solid rgba(228,232,240,.7);
+  }
+  h2 { margin: 0 0 4px; font-size: 19px; display: flex; align-items: center; gap: 12px; }
+  .step {
+    display: inline-flex; width: 34px; height: 34px; border-radius: 11px; flex: none;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff;
+    font-size: 15px; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(91,91,214,.3);
+  }
+  .hint { color: var(--muted); margin: 2px 0 16px 0; font-size: 14px; padding-right: 46px; }
+
+  /* ---------- samples ---------- */
+  .samples-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .samples-head h3 { margin: 0; font-size: 16px; }
+  .samples-head p { margin: 0; color: var(--muted); font-size: 14px; }
+  .samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .sample-btn {
+    display: flex; gap: 12px; align-items: flex-start; text-align: right; width: 100%;
+    padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: #fff;
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .sample-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: #c9cdf7; background: #fff; }
+  .sample-btn .ico {
+    flex: none; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .sample-btn b { display: block; font-size: 15px; }
+  .sample-btn small { color: var(--muted); font-size: 13px; }
+  .ico.ok { background: var(--ok-bg); } .ico.bad { background: var(--bad-bg); } .ico.warn { background: var(--warn-bg); }
+  .link-btn { border: none; background: none; color: var(--muted); text-decoration: underline; padding: 4px; font-size: 14px; }
+  .link-btn:hover { color: var(--bad); background: none; }
+
+  /* ---------- forms & tables ---------- */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  th, td { padding: 9px 8px; text-align: right; vertical-align: middle; }
+  td { border-top: 1px solid var(--border); }
+  thead th { font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: .2px; background: #f8f9fc; }
+  thead th:first-child { border-radius: 0 10px 10px 0; }
+  thead th:last-child { border-radius: 10px 0 0 10px; }
+  tbody tr:first-child td { border-top: none; }
+  tbody tr:hover td { background: #fafbff; }
+  input[type=text], input[type=time], input[type=number], select {
+    font: inherit; padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  input[type=text] { width: 100%; min-width: 120px; }
+  input[type=number] { width: 80px; }
+  input.missing { border-color: var(--warn-line); background: var(--warn-bg); }
+  button {
+    font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--border);
+    background: #fff; padding: 7px 14px; color: var(--text); transition: background .15s, transform .15s, box-shadow .15s;
+  }
+  button:hover { background: #f3f4f8; }
+  button.add {
+    border: 1.5px dashed #b9bdf3; color: var(--primary); background: var(--primary-soft); font-weight: 600; padding: 9px 16px;
+  }
+  button.add:hover { background: #e3e6ff; }
+  button.primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; border: none;
+    font-weight: 700; padding: 15px 40px; font-size: 17px; border-radius: 999px;
+    box-shadow: 0 10px 24px rgba(91,91,214,.35);
+  }
+  button.primary:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(91,91,214,.42); background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+  button.del { color: #9aa1b1; border-color: transparent; background: transparent; padding: 5px 9px; border-radius: 8px; }
+  button.del:hover { background: var(--bad-bg); color: var(--bad); }
+  .row-actions { margin-top: 14px; }
+  .unavail-text { color: var(--muted); font-size: 13px; }
+  .empty-msg { color: var(--muted); padding: 18px 8px; text-align: center; }
+
+  /* ---------- assignment grid ---------- */
+  .grid-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+  #grid th, #grid td { text-align: center; padding: 10px; }
+  #grid th:first-child, #grid td:first-child { text-align: right; }
+  #grid thead th { border-radius: 0; background: #f8f9fc; vertical-align: top; }
+  #grid td.cell-bad { background: var(--bad-bg) !important; }
+  #grid td.cell-warn { background: var(--warn-bg) !important; }
+  .shift-head { min-width: 120px; }
+  .shift-head .sname { display: block; font-size: 14.5px; color: var(--text); font-weight: 700; margin-top: 6px; }
+  .shift-head small { display: block; color: var(--muted); font-weight: 400; font-size: 12.5px; }
+  .tod { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+  .tod-morning { background: #fff2cc; color: #8a4b00; }
+  .tod-noon    { background: #ffe4d6; color: #9a3412; }
+  .tod-evening { background: #ede9fe; color: #5b21b6; }
+  .tod-night   { background: #dde4ff; color: #1e3a8a; }
+  .tod-unknown { background: #eef0f4; color: #6b7385; }
+  .emp-cell { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    flex: none; width: 36px; height: 36px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .emp-cell b { display: block; line-height: 1.2; }
+  #grid input[type=checkbox] {
+    appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin: 0; cursor: pointer;
+    border: 2px solid #cfd4e2; border-radius: 9px; background: #fff; position: relative; transition: all .15s; vertical-align: middle;
+  }
+  #grid input[type=checkbox]:hover { border-color: var(--primary); }
+  #grid input[type=checkbox]:checked { background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-color: transparent; }
+  #grid input[type=checkbox]:checked::after {
+    content: ""; position: absolute; left: 8px; top: 3px; width: 7px; height: 13px;
+    border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg);
+  }
+  #grid input[type=checkbox]:focus-visible { box-shadow: 0 0 0 3px var(--primary-soft); outline: none; }
+  .check-wrap { text-align: center; margin-top: 24px; }
+  .check-wrap p { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+
+  /* ---------- results ---------- */
+  .results-title { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .banner { display: flex; align-items: center; gap: 12px; border-radius: 14px; padding: 14px 18px; font-weight: 700; font-size: 16px; margin-top: 10px; }
+  .banner .bi { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; }
+  .banner.ok { background: var(--ok-bg); color: var(--ok); }     .banner.ok .bi { background: var(--ok-line); }
+  .banner.bad { background: var(--bad-bg); color: var(--bad); }  .banner.bad .bi { background: var(--bad-line); }
+  .banner.warn { background: var(--warn-bg); color: var(--warn); } .banner.warn .bi { background: var(--warn-line); }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin: 16px 0 20px; }
+  .stat { border-radius: 14px; padding: 14px 16px; border: 1px solid var(--border); background: #fff; position: relative; overflow: hidden; }
+  .stat::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 5px; }
+  .stat b { display: block; font-size: 30px; line-height: 1.1; margin-bottom: 2px; }
+  .stat span { color: var(--muted); font-size: 13.5px; }
+  .stat.ok b { color: var(--ok); }   .stat.ok::before { background: var(--ok-line); }
+  .stat.bad b { color: var(--bad); } .stat.bad::before { background: var(--bad-line); }
+  .stat.warn b { color: var(--warn); } .stat.warn::before { background: var(--warn-line); }
+  .shift-result { border: 1px solid var(--border); border-right-width: 6px; border-radius: 14px; padding: 14px 18px; margin-bottom: 12px; background: #fff; }
+  .shift-result.ok { border-right-color: var(--ok-line); }
+  .shift-result.bad { border-right-color: var(--bad-line); }
+  .shift-result.warn { border-right-color: var(--warn-line); }
+  .shift-result h3 { margin: 0 0 8px; font-size: 16.5px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-right: auto; }
   .badge.ok { background: var(--ok-bg); color: var(--ok); }
   .badge.bad { background: var(--bad-bg); color: var(--bad); }
   .badge.warn { background: var(--warn-bg); color: var(--warn); }
-  .shift-result ul { margin: 4px 0 0; padding-right: 20px; }
-  .shift-result li { margin: 2px 0; }
-  .li-bad { color: var(--bad); }
-  .li-warn { color: var(--warn); }
-  .li-ok { color: var(--ok); }
-  .suggest { color: var(--muted); font-size: 14px; margin-top: 6px; }
-  .stale { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-weight: 600; }
-  .legend { color: var(--muted); font-size: 13px; margin-top: 12px; }
-  .empty-msg { color: var(--muted); font-style: italic; padding: 8px 0; }
+  .meter { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; font-size: 13px; color: var(--muted); }
+  .meter .bar { flex: 1; max-width: 260px; height: 8px; background: #eef0f4; border-radius: 999px; overflow: hidden; }
+  .meter .bar span { display: block; height: 100%; border-radius: 999px; }
+  .meter.ok .bar span { background: var(--ok-line); }
+  .meter.bad .bar span { background: var(--bad-line); }
+  .meter.warn .bar span { background: var(--warn-line); }
+  .shift-result ul { margin: 0; padding: 0; list-style: none; }
+  .shift-result li { margin: 5px 0; padding-right: 26px; position: relative; }
+  .shift-result li::before { position: absolute; right: 0; top: 0; font-weight: 700; }
+  .li-ok { color: #2f3a4f; }  .li-ok::before { content: "✓"; color: var(--ok-line); }
+  .li-bad { color: var(--bad); } .li-bad::before { content: "✕"; color: var(--bad-line); }
+  .li-warn { color: var(--warn); } .li-warn::before { content: "!"; color: var(--warn-line); }
+  .suggest { background: #f6f7ff; border-radius: 10px; padding: 9px 12px; color: #3b4256; font-size: 14px; margin-top: 10px; }
+  .stale { display: flex; align-items: center; gap: 8px; background: var(--warn-bg); color: var(--warn); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-weight: 600; }
+  .legend { color: var(--muted); font-size: 13px; margin-top: 14px; background: #f8f9fc; border-radius: 12px; padding: 12px 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 16px 30px; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 27px; }
+    section.card { padding: 18px 16px; }
+    .hint { padding-right: 0; }
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>בדיקת שיבוץ משמרות</h1>
-  <p>מזינים את המשמרות של היום, את זמינות העובדים ואת השיבוץ, והכלי מסמן משמרות לא מאוישות ועובדים ששובצו כשאינם זמינים.</p>
+<header class="hero">
+  <div class="hero-inner">
+    <span class="hero-badge">🗓️ כלי לאחראי משמרת</span>
+    <h1>בדיקת שיבוץ משמרות</h1>
+    <p>מזינים את המשמרות של היום, את זמינות העובדים ואת השיבוץ. בלחיצה אחת הכלי מסמן משמרות לא מאוישות ועובדים ששובצו כשאינם זמינים.</p>
+    <div class="hero-steps">
+      <span><b>1</b> משמרות</span>
+      <span><b>2</b> זמינות עובדים</span>
+      <span><b>3</b> שיבוץ ובדיקה</span>
+    </div>
+  </div>
 </header>
 
 <main>
   <section class="card">
+    <div class="samples-head">
+      <div>
+        <h3>רוצים לראות איך זה עובד?</h3>
+        <p>טענו דוגמה מוכנה, או מחקו הכול והזינו נתונים משלכם.</p>
+      </div>
+      <button class="link-btn" id="clearAll">ניקוי הכול</button>
+    </div>
     <div class="samples">
-      <span>לטעינת נתוני דוגמה:</span>
-      <button data-sample="ok">דוגמה 1: שיבוץ תקין</button>
-      <button data-sample="problems">דוגמה 2: שיבוץ עם בעיות</button>
-      <button data-sample="edge">דוגמה 3: מידע חסר / אין מחליף</button>
-      <button id="clearAll">ניקוי הכול</button>
+      <button class="sample-btn" data-sample="ok"><span class="ico ok">✅</span><span><b>דוגמה 1: שיבוץ תקין</b><small>כל המשמרות מאוישות</small></span></button>
+      <button class="sample-btn" data-sample="problems"><span class="ico bad">⚠️</span><span><b>דוגמה 2: שיבוץ עם בעיות</b><small>חוסר איוש, עובד לא זמין, שיבוץ כפול</small></span></button>
+      <button class="sample-btn" data-sample="edge"><span class="ico warn">❓</span><span><b>דוגמה 3: מידע חסר</b><small>שעות חסרות ומשמרת בלי מחליף</small></span></button>
     </div>
   </section>
 
   <section class="card">
     <h2><span class="step">1</span> משמרות היום</h2>
-    <p class="hint">לכל משמרת: שם, שעת התחלה וסיום, וכמה עובדים צריך בה. משמרת שמסתיימת אחרי חצות (למשל 23:00–07:00) נחשבת כמשמרת לילה.</p>
+    <p class="hint">לכל משמרת: שם, שעת התחלה וסיום, וכמה עובדים צריך בה. משמרת שמסתיימת אחרי חצות (למשל <bdi dir="ltr">23:00–07:00</bdi>) נחשבת כמשמרת לילה.</p>
     <table id="shiftsTable">
       <thead><tr><th>שם המשמרת</th><th>התחלה</th><th>סיום</th><th>עובדים נדרשים</th><th></th></tr></thead>
       <tbody></tbody>
     </table>
-    <div class="row-actions"><button id="addShift">+ הוספת משמרת</button></div>
+    <div class="row-actions"><button class="add" id="addShift">+ הוספת משמרת</button></div>
   </section>
 
   <section class="card">
@@ -133,23 +260,25 @@
       <thead><tr><th>שם העובד</th><th>זמין היום?</th><th>זמין משעה</th><th>עד שעה</th><th></th></tr></thead>
       <tbody></tbody>
     </table>
-    <div class="row-actions"><button id="addEmp">+ הוספת עובד</button></div>
+    <div class="row-actions"><button class="add" id="addEmp">+ הוספת עובד</button></div>
   </section>
 
   <section class="card">
     <h2><span class="step">3</span> השיבוץ</h2>
     <p class="hint">סמנו לכל משמרת את העובדים ששובצו אליה.</p>
     <div class="grid-wrap"><table id="grid"></table></div>
-    <div class="center" style="margin-top:18px">
-      <button class="primary" id="checkBtn">בדיקת השיבוץ</button>
+    <div class="check-wrap">
+      <button class="primary" id="checkBtn">🔍 בדיקת השיבוץ</button>
+      <p>הבדיקה רצה בדפדפן בלבד. שום מידע לא נשלח לשום מקום.</p>
     </div>
   </section>
 
   <section class="card" id="resultsCard" hidden>
-    <h2>תוצאות הבדיקה</h2>
+    <h2><span class="step">✓</span> תוצאות הבדיקה</h2>
     <div id="results"></div>
   </section>
 </main>
+<footer>אבטיפוס שנבנה במסגרת הקורס "AI למנהלים", המרכז האקדמי רופין</footer>
 
 <script>
 /* ---------- state ---------- */
@@ -222,7 +351,24 @@ function interval(a, b) {
 }
 const shiftName = s => s.name.trim() || 'משמרת ללא שם';
 const empName = e => e.name.trim() || 'עובד ללא שם';
-const range = (a, b) => `${a}–${b}`;
+const range = (a, b) => `<bdi dir="ltr">${a}–${b}</bdi>`;
+function timeOfDay(start) {
+  const m = toMin(start);
+  if (m === null) return { cls: 'unknown', icon: '•', label: 'ללא שעה' };
+  const h = Math.floor(m / 60);
+  if (h >= 5 && h < 11) return { cls: 'morning', icon: '🌅', label: 'בוקר' };
+  if (h >= 11 && h < 15) return { cls: 'noon', icon: '☀️', label: 'צהריים' };
+  if (h >= 15 && h < 21) return { cls: 'evening', icon: '🌆', label: 'ערב' };
+  return { cls: 'night', icon: '🌙', label: 'לילה' };
+}
+function avatar(e) {
+  const name = e.name.trim();
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+  const bg = name ? `hsl(${hash}, 62%, 52%)` : '#b8bfcc';
+  const op = e.available ? 1 : .45;
+  return `<span class="avatar" style="background:${bg};opacity:${op}">${name ? esc(name[0]) : '?'}</span>`;
+}
 
 /* ---------- rendering ---------- */
 function renderShifts() {
@@ -262,12 +408,13 @@ function renderGrid(cellMarks = {}) {
     g.innerHTML = '<tr><td class="empty-msg">כדי לשבץ צריך לפחות משמרת אחת ועובד אחד.</td></tr>';
     return;
   }
-  let html = '<thead><tr><th>עובד</th>' + shifts.map(s =>
-    `<th class="shift-head">${esc(shiftName(s))}<small>${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'} · נדרשים ${s.required || '?'}</small></th>`
-  ).join('') + '</tr></thead><tbody>';
+  let html = '<thead><tr><th>עובד</th>' + shifts.map(s => {
+    const t = timeOfDay(s.start);
+    return `<th class="shift-head"><span class="tod tod-${t.cls}">${t.icon} ${t.label}</span><span class="sname">${esc(shiftName(s))}</span><small>${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'} · נדרשים ${s.required || '?'}</small></th>`;
+  }).join('') + '</tr></thead><tbody>';
   html += employees.map(e => {
-    const avail = e.available ? (e.from && e.to ? range(e.from, e.to) : 'שעות חסרות') : 'לא זמין';
-    return `<tr><td><b>${esc(empName(e))}</b><br><span class="unavail-text">${avail}</span></td>` +
+    const avail = e.available ? (e.from && e.to ? range(e.from, e.to) : 'שעות חסרות') : 'לא זמין היום';
+    return `<tr><td><div class="emp-cell">${avatar(e)}<div><b>${esc(empName(e))}</b><span class="unavail-text">${avail}</span></div></div></td>` +
       shifts.map(s => {
         const k = key(e.id, s.id);
         const cls = cellMarks[k] ? 'cell-' + cellMarks[k] : '';
@@ -294,7 +441,7 @@ function runCheck() {
   checkedOnce = true; stale = false;
 
   if (!shifts.length || !employees.length) {
-    resultsEl.innerHTML = `<div class="banner warn">אי אפשר לבדוק: ${!shifts.length ? 'הוסיפו לפחות משמרת אחת' : 'הוסיפו לפחות עובד אחד'} (שלבים 1 ו-2).</div>`;
+    resultsEl.innerHTML = `<div class="banner warn"><span class="bi">!</span>אי אפשר לבדוק: ${!shifts.length ? 'הוסיפו לפחות משמרת אחת' : 'הוסיפו לפחות עובד אחד'} (שלבים 1 ו-2).</div>`;
     renderGrid();
     return;
   }
@@ -416,10 +563,13 @@ function runCheck() {
     }
 
     const countTxt = canCount ? `${valid} מתוך ${info.req} מאוישים` : 'אי אפשר לחשב איוש';
+    const pct = canCount ? Math.min(100, Math.round(valid / info.req * 100)) : 0;
+    const tod = timeOfDay(s.start);
     return `
       <div class="shift-result ${status}">
-        <h3>${esc(shiftName(s))} <span class="unavail-text">${s.start || '?'}–${s.end || '?'} · ${countTxt}</span>
+        <h3><span class="tod tod-${tod.cls}">${tod.icon}</span> ${esc(shiftName(s))} <span class="unavail-text">${range(s.start || '?', s.end || '?')}</span>
           <span class="badge ${status}">${badge}</span></h3>
+        <div class="meter ${status}"><div class="bar"><span style="width:${pct}%"></span></div>${countTxt}</div>
         <ul>${lines.map(([c, t]) => `<li class="li-${c}">${t}</li>`).join('')}</ul>
         ${suggest ? `<div class="suggest">${suggest}</div>` : ''}
       </div>`;
@@ -431,18 +581,18 @@ function runCheck() {
 
   const allOk = cntOk === shifts.length && !empWarnings.length;
   const banner = allOk
-    ? '<div class="banner ok">✔ השיבוץ תקין: כל המשמרות מאוישות ואף עובד לא שובץ כשאינו זמין.</div>'
+    ? '<div class="banner ok"><span class="bi">✓</span>השיבוץ תקין: כל המשמרות מאוישות ואף עובד לא שובץ כשאינו זמין.</div>'
     : (cntUnder || cntConflicts)
-      ? '<div class="banner bad">✖ נמצאו בעיות בשיבוץ. הפרטים מופיעים לפי משמרת.</div>'
-      : '<div class="banner warn">! לא נמצאו בעיות במה שנבדק, אבל חסר מידע ולכן הבדיקה לא שלמה.</div>';
+      ? '<div class="banner bad"><span class="bi">✕</span>נמצאו בעיות בשיבוץ. הפרטים מופיעים לפי משמרת.</div>'
+      : '<div class="banner warn"><span class="bi">!</span>לא נמצאו בעיות במה שנבדק, אבל חסר מידע ולכן הבדיקה לא שלמה.</div>';
 
   resultsEl.innerHTML = `
     ${banner}
     <div class="summary">
-      <div class="stat ok"><b>${cntOk}</b>משמרות תקינות</div>
-      <div class="stat bad"><b>${cntUnder}</b>משמרות לא מאוישות</div>
-      <div class="stat bad"><b>${cntConflicts}</b>שיבוצים של עובד לא זמין / כפול</div>
-      <div class="stat warn"><b>${cntMissing + empWarnings.length}</b>פריטים עם מידע חסר</div>
+      <div class="stat ok"><b>${cntOk}</b><span>משמרות תקינות</span></div>
+      <div class="stat bad"><b>${cntUnder}</b><span>משמרות לא מאוישות</span></div>
+      <div class="stat bad"><b>${cntConflicts}</b><span>שיבוצים של עובד לא זמין / כפול</span></div>
+      <div class="stat warn"><b>${cntMissing + empWarnings.length}</b><span>פריטים עם מידע חסר</span></div>
     </div>
     ${cards.join('')}
     ${empWarnings.length ? `<div class="shift-result warn"><h3>עובדים עם מידע חסר</h3><ul>${empWarnings.join('')}</ul></div>` : ''}
