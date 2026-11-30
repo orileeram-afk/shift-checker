@@ -512,6 +512,10 @@
   .tod-evening { background: #e1f1ff; color: #1263b0; }
   .tod-night   { background: #efeaff; color: #5b3fc4; }
 
+  /* shifts that already started today: view only */
+  .started-tag { display: inline-block; font-size: 11.5px; font-weight: 700; color: #4b5366; background: #eceef2; border-radius: 999px; padding: 3px 10px; margin-top: 6px; white-space: nowrap; }
+  #shiftsTable tr.started td { background: #faf9f7; }
+
   /* double-shift requests */
   .pending-tag { display: inline-block; font-size: 13px; font-weight: 700; color: #9a5b00; background: var(--warn-bg); border-radius: 999px; padding: 6px 12px; margin-bottom: 6px; }
   .pending-tag.sm { font-size: 11px; padding: 1px 7px; margin: 0; white-space: nowrap; }
@@ -1249,22 +1253,37 @@ function link(empN, shiftN) {
 
 /* ---------- editor rendering ---------- */
 const dis = () => readOnly ? 'disabled' : '';
+// a shift of today that has already started is view-only (past days are view-only as a whole)
+const nowMin = () => { const n = new Date(); return window.__nowMin ?? n.getHours() * 60 + n.getMinutes(); };
+function hasStarted(k, s) {
+  if (k !== TODAY_KEY) return false;
+  const m = toMin(s.start);
+  return m !== null && nowMin() >= m;
+}
+const startedHere = s => ctx !== 'sandbox' && hasStarted(ctx, s);
+// an employee row is frozen if it holds an assignment in a shift that already started
+const empFrozen = e => ctx !== 'sandbox' && shifts.some(s => startedHere(s) && assign.has(key(e.id, s.id)));
+const STARTED_TAG = '<span class="started-tag">🔒 התחילה – לצפייה בלבד</span>';
 function renderShifts() {
   const tb = document.querySelector('#shiftsTable tbody');
   if (!shifts.length) { tb.innerHTML = `<tr><td colspan="6" class="empty-msg">${readOnly ? 'אין נתונים ליום הזה.' : 'עדיין אין משמרות. לחצו על "הוספת משמרת".'}</td></tr>`; return; }
-  tb.innerHTML = shifts.map(s => `
-    <tr data-id="${s.id}">
-      <td><input type="text" data-f="name" value="${esc(s.name)}" placeholder="למשל: בוקר" class="${s.name.trim() ? '' : 'missing'}" ${dis()}></td>
-      <td><input type="time" data-f="start" value="${esc(s.start)}" class="${s.start ? '' : 'missing'}" ${dis()}></td>
-      <td><input type="time" data-f="end" value="${esc(s.end)}" class="${s.end ? '' : 'missing'}" ${dis()}></td>
-      <td><input type="number" min="1" data-f="required" value="${esc(s.required)}" class="${s.required >= 1 ? '' : 'missing'}" ${dis()}></td>
-      <td><select data-f="status" ${dis()} class="st-${s.status || 'normal'}">
+  tb.innerHTML = shifts.map(s => {
+    const lk = startedHere(s);
+    const d = readOnly || lk ? 'disabled' : '';
+    return `
+    <tr data-id="${s.id}" class="${lk ? 'started' : ''}">
+      <td><input type="text" data-f="name" value="${esc(s.name)}" placeholder="למשל: בוקר" class="${s.name.trim() ? '' : 'missing'}" ${d}></td>
+      <td><input type="time" data-f="start" value="${esc(s.start)}" class="${s.start ? '' : 'missing'}" ${d}></td>
+      <td><input type="time" data-f="end" value="${esc(s.end)}" class="${s.end ? '' : 'missing'}" ${d}></td>
+      <td><input type="number" min="1" data-f="required" value="${esc(s.required)}" class="${s.required >= 1 ? '' : 'missing'}" ${d}></td>
+      <td><select data-f="status" ${d} class="st-${s.status || 'normal'}">
         <option value="normal" ${!s.status || s.status === 'normal' ? 'selected' : ''}>רגילה</option>
         <option value="boost" ${s.status === 'boost' ? 'selected' : ''}>📈 תגבור – צריך יותר עובדים</option>
         <option value="closed" ${s.status === 'closed' ? 'selected' : ''}>🚫 סגורה – אין עבודה</option>
       </select></td>
-      <td><button class="del" title="מחיקת משמרת">✕</button></td>
-    </tr>`).join('');
+      <td>${lk ? STARTED_TAG : '<button class="del" title="מחיקת משמרת">✕</button>'}</td>
+    </tr>`;
+  }).join('');
 }
 // name picker: a select from the roster (board) or from a name pool (sandbox)
 function namePicker(e) {
@@ -1279,7 +1298,7 @@ function namePicker(e) {
     opts = store.roster.filter(r => r.id === e.id || !day.members.includes(r.id))
       .map(r => `<option value="${r.id}" ${r.id === e.id ? 'selected' : ''}>${esc(r.name || 'עובד ללא שם')}</option>`).join('');
   }
-  return `<div class="emp-cell">${avatar(e)}<select data-f="pick" class="${e.name.trim() ? '' : 'missing'}" ${dis()} aria-label="בחירת עובד">${opts}</select></div>`;
+  return `<div class="emp-cell">${avatar(e)}<select data-f="pick" class="${e.name.trim() ? '' : 'missing'}" ${readOnly || empFrozen(e) ? 'disabled' : ''} aria-label="בחירת עובד">${opts}</select></div>`;
 }
 const SAMPLE_NAMES = ['דנה', 'יוסי', 'מיכל', 'אבי', 'רונית', 'עומר'];
 function renderEmployees() {
@@ -1300,7 +1319,7 @@ function renderEmployees() {
            <td><input type="time" data-f="to" value="${esc(e.to)}" class="${e.to ? '' : 'missing'}" ${dis()}></td>`
         : `<td colspan="2" class="unavail-text">—</td>`}
       <td>${constraintText(e).length ? constraintText(e).map(c => `<span class="cons">${esc(c)}</span>`).join(' ') : '<span class="unavail-text">אין</span>'}</td>
-      <td><button class="del" title="הסרה מהיום">✕</button></td>
+      <td>${empFrozen(e) ? '<span class="unavail-text" title="משובץ/ת למשמרת שכבר התחילה">🔒</span>' : '<button class="del" title="הסרה מהיום">✕</button>'}</td>
     </tr>`).join('');
 }
 function renderGrid(cellMarks = {}) {
@@ -1312,7 +1331,7 @@ function renderGrid(cellMarks = {}) {
   let html = '<thead><tr><th>עובד</th>' + shifts.map(s => {
     const t = timeOfDay(s.start);
     const st = s.status === 'closed' ? '<span class="closed-tag">🚫 סגורה</span>' : s.status === 'boost' ? '<span class="boost">📈 תגבור</span>' : '';
-    return `<th class="shift-head ${s.status === 'closed' ? 'is-closed' : ''}"><span class="tod tod-${t.cls}">${t.icon} ${t.label}</span><span class="sname">${esc(shiftName(s))}</span><small>${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'} · נדרשים ${s.required || '?'}</small>${st}</th>`;
+    return `<th class="shift-head ${s.status === 'closed' ? 'is-closed' : ''} ${startedHere(s) ? 'started' : ''}"><span class="tod tod-${t.cls}">${t.icon} ${t.label}</span><span class="sname">${esc(shiftName(s))}</span><small>${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'} · נדרשים ${s.required || '?'}</small>${st}${startedHere(s) ? STARTED_TAG : ''}</th>`;
   }).join('') + '</tr></thead><tbody>';
   html += employees.map(e => {
     const avail = e.available ? (e.from && e.to ? range(e.from, e.to) : 'שעות חסרות') : 'לא זמין';
@@ -1320,7 +1339,7 @@ function renderGrid(cellMarks = {}) {
       shifts.map(s => {
         const k = key(e.id, s.id);
         const cls = cellMarks[k] ? 'cell-' + cellMarks[k] : '';
-        const closed = s.status === 'closed';
+        const closed = s.status === 'closed' || startedHere(s);
         const on = assign.has(k), part = partial.has(k);
         let partHint = '';
         if (on) {
@@ -1640,7 +1659,7 @@ function requestsBox(k) {
     const total = [...mine, s].reduce((t, x) => t + (interval(x.start, x.end) ? hrs(interval(x.start, x.end)) : 0), 0);
     return `<li><span>${avatar(r)}</span><span style="flex:1"><b>${esc(r.name)}</b> מבקש/ת להוסיף את משמרת <b>${esc(shiftName(s))}</b> ${range(s.start, s.end)}.
         <span class="unavail-text">כבר משובץ/ת: ${mine.length ? mine.map(x => `${esc(shiftName(x))} ${range(x.start, x.end)}`).join(', ') : 'אין'} · סך הכול ביום: <b>${Math.round(total * 10) / 10} שעות</b></span></span>
-      <button class="join" data-mact="approveReq" data-r="${rk}">אישור</button><button class="leave" data-mact="declineReq" data-r="${rk}">דחייה</button></li>`;
+      ${hasStarted(k, s) ? '<span class="unavail-text">המשמרת כבר התחילה</span>' : `<button class="join" data-mact="approveReq" data-r="${rk}">אישור</button>`}<button class="leave" data-mact="declineReq" data-r="${rk}">דחייה</button></li>`;
   }).join('');
   return `<div class="tool-box req-box"><h4>⏳ בקשות למשמרת כפולה</h4>
     <p class="unavail-text">עובדים שכבר משובצים ביום הזה וביקשו משמרת נוספת. השיבוץ ייכנס רק אחרי אישור, כדי למנוע שעות נוספות בלי אישור.</p>
@@ -1752,7 +1771,7 @@ function renderEmployeeDay(k) {
 
   if (canAct) {
     const rawWin = myAv.available ? interval(myAv.from, myAv.to) : null;
-    const openShifts = day.shifts.filter(s => s.status !== 'closed' && interval(s.start, s.end));
+    const openShifts = day.shifts.filter(s => s.status !== 'closed' && interval(s.start, s.end) && !hasStarted(k, s));
     const allOn = openShifts.length && openShifts.every(s => coversShift(rawWin, interval(s.start, s.end)));
     html += `<h3 class="sub-title">🙋 הזמינות שלי ביום הזה</h3>
       <div class="quick-avail">
@@ -1791,7 +1810,9 @@ function renderEmployeeDay(k) {
     const req = Number(s.required) || 0;
     let action = '';
     const closed = s.status === 'closed';
-    if (canAct) {
+    if (canAct && hasStarted(k, s)) {
+      action = STARTED_TAG;
+    } else if (canAct) {
       let reason = '';
       if (mine) action = `<button class="leave" data-act="leave" data-s="${s.id}">ביטול השיבוץ שלי</button>`;
       else {
