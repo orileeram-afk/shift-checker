@@ -526,6 +526,9 @@
   .req-list .unavail-text { display: block; }
   .req-list button { padding: 7px 16px; }
 
+  .cal-status.understaffed { color: var(--bad); font-weight: 600; }
+  .cal-status.understaffed span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   /* employee quick availability */
   .quick-avail { margin-bottom: 12px; }
   .quick-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
@@ -753,7 +756,7 @@
       <div>
         <span class="eyebrow">כלי לבדיקת סידור עבודה לעסקים קטנים</span>
         <h1>כל המשמרות מאוישות,<br>בלי הפתעות בתחילת היום</h1>
-        <p>מנהלים משבצים ובודקים בלחיצה אחת שאין משמרת חסרה ואין עובד ששובץ כשאינו זמין. עובדים רואים את הלוח, מעדכנים זמינות ונרשמים למשמרות עד שבוע קדימה.</p>
+        <p>אחמ״שים משבצים ובודקים בלחיצה אחת שאין משמרת חסרה ואין עובד ששובץ כשאינו זמין. עובדים רואים את הלוח, מעדכנים זמינות ונרשמים למשמרות עד שבוע קדימה.</p>
         <div class="hero-cta">
           <a class="btn-solid btn-lg" href="#login">כניסה למערכת</a>
           <a class="btn-outline btn-lg" href="#how">איך זה עובד</a>
@@ -800,13 +803,13 @@
       </div>
       <div class="login-card mgr">
         <span class="big-ico"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg></span>
-        <h2>כניסת מנהל</h2>
+        <h2>כניסת אחמ״ש</h2>
         <ul>
           <li>צפייה בכל העובדים ובכל המשמרות</li>
           <li>עריכת משמרות, זמינות ושיבוצים של כולם</li>
           <li>בדיקת השיבוץ: משמרות לא מאוישות ועובדים לא זמינים</li>
         </ul>
-        <button class="primary" id="loginMgr">כניסה כמנהל/ת</button>
+        <button class="primary" id="loginMgr">כניסה כאחמ״ש</button>
       </div>
     </div>
     <p class="login-note">זהו אבטיפוס: אין סיסמאות, והנתונים נשמרים רק בדפדפן הזה. בגרסה אמיתית כל משתמש יזדהה וההרשאות ייאכפו בשרת.</p>
@@ -995,7 +998,7 @@ function heb(d) {
 }
 const HOL_TYPES = {
   chag: 'חג', moed: 'חול המועד', erev: 'ערב חג', fast: 'צום', memorial: 'יום זיכרון',
-  national: 'יום לאומי', happy: 'מועד שמח', vacation: 'חופשה', event: 'אירוע מיוחד (מהמנהל)'
+  national: 'יום לאומי', happy: 'מועד שמח', vacation: 'חופשה', event: 'אירוע מיוחד (מהאחמ״ש)'
 };
 function holidaysFor(date) {
   const { m, d } = heb(date);
@@ -1233,6 +1236,7 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
   };
 
   let cntOk = 0, cntUnder = 0, cntConflicts = 0, cntMissing = 0;
+  const underNames = [];
   const cards = shifts.map(s => {
     const info = shiftInfo[s.id];
     const assigned = employees.filter(e => assign.has(key(e.id, s.id)));
@@ -1298,7 +1302,7 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
     }
     if (canCount && minCount < info.req) {
       const lack = info.req - minCount;
-      status = 'bad'; cntUnder++;
+      status = 'bad'; cntUnder++; underNames.push(shiftName(s));
       const lackTxt = lack > 1 ? `חסרים ${lack} עובדים` : 'חסר עובד אחד';
       badge = partials.length ? 'חסר כיסוי בחלק מהשעות' : valid ? `מאוישת חלקית – ${lackTxt}` : `לא מאוישת – ${lackTxt}`;
       if (partials.length) lines.push(['bad', `חסרים עובדים בשעות: ${gaps.map(g => `${range(minToTime(g.from), minToTime(g.to))} (${g.c} מתוך ${info.req})`).join(', ')}.`]);
@@ -1341,7 +1345,7 @@ function evaluate(allShifts, employees, assign, partial = new Set()) {
     `<li class="li-warn">${esc(empName(e))}: חסר ${empInfo[e.id].missing.join(' ו')}. ${goto("empTable", e.id)}</li>`);
   const allOk = cntOk === shifts.length && !empWarnings.length;
   const level = allOk ? 'ok' : (cntUnder || cntConflicts) ? 'bad' : 'warn';
-  return { cards, empWarnings, cntOk, cntUnder, cntConflicts, cntMissing, allOk, level, cellMarks };
+  return { cards, empWarnings, underNames, cntOk, cntUnder, cntConflicts, cntMissing, allOk, level, cellMarks };
 }
 
 function resultsHTML(r) {
@@ -1365,12 +1369,19 @@ function resultsHTML(r) {
     <p class="legend">כללי הבדיקה: עובד נספר באיוש רק אם הוא זמין ביום הזה, שעות הזמינות שלו מכסות את כל המשמרת, והוא לא משובץ למשמרת אחרת חופפת. משמרת לא מאוישת היא משמרת שמספר העובדים שנספרו בה קטן מהנדרש. התאים האדומים והצהובים בטבלת השיבוץ מסמנים את השיבוצים הבעייתיים.</p>`;
 }
 
-// status of a stored day, for the calendar
+// status of a day for the manager's calendar: only shifts that can still be scheduled (not past, not started)
 function dayStatus(k) {
+  if (isPast(k)) return null;
   const day = peekDay(k);
-  if (!day || !day.assign.length) return null;
-  return evaluate(day.shifts, dayEmployees(day, false), new Set(day.assign), new Set(day.partial || [])).level;
+  if (!day) return isEditable(k) ? { level: 'bad', under: ['טרם שובץ'] } : null;
+  const open = day.shifts.filter(s => !hasStarted(k, s));
+  if (!activeShifts(open).length) return null;
+  const r = evaluate(open, dayEmployees(day, false), new Set(day.assign), new Set(day.partial || []));
+  if (r.empty) return { level: 'bad', under: ['טרם שובץ'] };
+  return { level: r.level, under: r.underNames };
 }
+// shifts the check covers: in the board, only the ones that can still be scheduled
+const checkable = () => ctx === 'sandbox' ? shifts : shifts.filter(s => !startedHere(s));
 
 /* =====================================================================
    editor state (manager day or sandbox)
@@ -1397,7 +1408,6 @@ function bindContext(newCtx) {
   }
   document.getElementById('editor').classList.toggle('ro', readOnly);
   renderShifts(); renderEmployees(); renderGrid();
-  if (readOnly && shifts.length) runCheck(false);
 }
 function persist() {
   if (ctx === 'sandbox' || readOnly) return;
@@ -1553,8 +1563,17 @@ function markStale() {
 function runCheck(scroll = true) {
   document.getElementById('resultsCard').hidden = false;
   checkedOnce = true; stale = false;
-  const r = evaluate(shifts, employees, assign, partial);
-  document.getElementById('results').innerHTML = resultsHTML(r);
+  const list = checkable();
+  const started = shifts.filter(s => startedHere(s));
+  const startedNote = started.length ? `<div class="notice">🔒 משמרות שכבר התחילו לא נבדקות, כי אי אפשר לשנות אותן: ${started.map(s => esc(shiftName(s))).join(', ')}.</div>` : '';
+  if (shifts.length && !list.length) {
+    document.getElementById('results').innerHTML = startedNote + '<div class="banner ok"><span class="bi">✓</span>אין משמרות שעוד אפשר לשבץ אליהן ביום הזה, ולכן אין מה לבדוק.</div>';
+    renderGrid({});
+    if (scroll) document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const r = evaluate(list, employees, assign, partial);
+  document.getElementById('results').innerHTML = startedNote + resultsHTML(r);
   renderGrid(r.cellMarks);
   if (scroll) document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -1749,8 +1768,10 @@ function renderCalendar() {
       status = `<div class="cal-status"><span class="lock-chip" title="${esc(store.locks[k] || 'יום נעול')}">🔒 ${esc(store.locks[k] || 'נעול')}</span></div>`;
     } else if (session.role === 'manager') {
       const st = dayStatus(k);
-      if (st) status = `<div class="cal-status"><span class="dot ${st}"></span><span>${{ ok: 'תקין', bad: 'יש בעיות', warn: 'חסר מידע' }[st]}</span></div>`;
-      else if (isEditable(k)) status = `<div class="cal-status"><span class="dot none"></span><span>טרם שובץ</span></div>`;
+      if (st && st.under.length) {
+        const txt = st.under[0] === 'טרם שובץ' ? 'טרם שובץ' : 'חסר איוש: ' + st.under.map(esc).join(', ');
+        status = `<div class="cal-status understaffed" title="${txt}"><span class="dot bad"></span><span>${txt}</span></div>`;
+      } else if (st) status = `<div class="cal-status"><span class="dot ${st.level}"></span><span>${{ ok: 'מאויש', bad: 'יש בעיות', warn: 'חסר מידע' }[st.level]}</span></div>`;
       const nReq = day && !isPast(k) ? (day.requests || []).length : 0;
       if (nReq) status = `<span class="pending-tag sm">⏳ ${nReq} ${nReq > 1 ? 'בקשות' : 'בקשה'}</span>` + status;
     } else if (day && me) {
@@ -1773,7 +1794,7 @@ function renderCalendar() {
     `<span><span class="lock-chip">🔒</span> יום נעול</span>` +
     `<span><span class="sw" style="border:2px solid #c7caf6"></span>פתוח לשיבוץ (עד ${fmtShort.format(parseKey(LAST_KEY))})</span>` +
     (session.role === 'manager'
-      ? `<span><span class="dot ok"></span> תקין</span><span><span class="dot bad"></span> יש בעיות</span><span><span class="dot warn"></span> חסר מידע</span>`
+      ? `<span><span class="dot ok"></span> מאויש</span><span><span class="dot bad"></span> חסר איוש או בעיה (רק משמרות שעוד אפשר לשבץ)</span><span><span class="dot warn"></span> חסר מידע</span>`
       : `<span><span class="mychip">🌅 משמרת</span> המשמרות שלך</span>`);
 
   const vac = (m === 6 || m === 7) ? `<li><span class="hol vacation">חופש גדול</span> 1.7–31.8 (חופשת הקיץ בבתי הספר, בקירוב)</li>` : '';
@@ -1862,7 +1883,7 @@ function renderManagerDay(k) {
   const dayLocked = isLocked(k);
   const noData = isPast(k) && !peekDay(k);
   head.innerHTML = dayHeader(k) + requestsBox(k) + managerTools(k) + (dayLocked ? '' : notOpen ? lockedMsg() : noData ? '<div class="notice">אין נתוני שיבוץ שמורים ליום הזה.</div>'
-    : isPast(k) ? '<div class="notice">יום שעבר: אפשר לצפות בשיבוץ ובתוצאות הבדיקה, אבל לא לשנות אותם.</div>' : '');
+    : isPast(k) ? '<div class="notice">יום שעבר: אפשר לצפות בשיבוץ, אבל לא לשנות אותו. הבדיקה רלוונטית רק למשמרות שעוד אפשר לשבץ אליהן.</div>' : '');
   const showEditor = !notOpen && !noData && !(dayLocked && !isPast(k));
   document.getElementById('editor').hidden = !showEditor;
   if (showEditor) bindContext(k);
@@ -1985,9 +2006,9 @@ function renderEmployeeDay(k) {
       <div class="avail-form cons-form">
         <label>⏰ הגעה מאוחרת בשעה <input type="time" id="myLate" value="${esc(myAv.late || '')}"></label>
         <label>🏃 יציאה מוקדמת בשעה <input type="time" id="myEarly" value="${esc(myAv.early || '')}"></label>
-        <label style="flex:1;min-width:220px">📝 הערה למנהל <input type="text" id="myNote" value="${esc(myAv.note || '')}" placeholder="למשל: תור לרופא" style="flex:1"></label>
+        <label style="flex:1;min-width:220px">📝 הערה לאחמ״ש <input type="text" id="myNote" value="${esc(myAv.note || '')}" placeholder="למשל: תור לרופא" style="flex:1"></label>
         ${myAv.late || myAv.early || myAv.note ? '<button class="link-btn" id="clearCons">ניקוי האילוצים</button>' : ''}
-        <span class="unavail-text" style="flex-basis:100%">המנהל רואה את האילוצים, והם נלקחים בחשבון בבדיקה: הזמינות שלך בפועל ${effW === 'none' ? '<b style="color:var(--bad)">לא נשאר זמן זמינות</b>' : myWin ? range(minToTime(myWin[0]), minToTime(myWin[1])) : '—'}.</span>
+        <span class="unavail-text" style="flex-basis:100%">האחמ״ש רואה את האילוצים, והם נלקחים בחשבון בבדיקה: הזמינות שלך בפועל ${effW === 'none' ? '<b style="color:var(--bad)">לא נשאר זמן זמינות</b>' : myWin ? range(minToTime(myWin[0]), minToTime(myWin[1])) : '—'}.</span>
       </div>` : ''}`;
   }
 
@@ -2020,9 +2041,9 @@ function renderEmployeeDay(k) {
           && !mineIv.some(x => overlaps(x.iv, iv)) && !(req && people.length >= req);
         // a second shift on the same day goes to the manager for approval (avoids unapproved overtime)
         const isDouble = mineIv.length > 0;
-        const dblNote = 'כבר יש לך משמרת ביום הזה. משמרת נוספת עוברת לאישור המנהל, כדי שלא ייווצרו שעות נוספות בלי אישור.';
+        const dblNote = 'כבר יש לך משמרת ביום הזה. משמרת נוספת עוברת לאישור האחמ״ש, כדי שלא ייווצרו שעות נוספות בלי אישור.';
         if ((day.requests || []).includes(key(me.id, s.id)))
-          action = `<span class="pending-tag">⏳ ממתין לאישור מנהל</span><button class="leave" data-act="unrequest" data-s="${s.id}">ביטול הבקשה</button>`;
+          action = `<span class="pending-tag">⏳ ממתין לאישור אחמ״ש</span><button class="leave" data-act="unrequest" data-s="${s.id}">ביטול הבקשה</button>`;
         else if (hoursOnly)
           action = `<button class="join" data-act="${isDouble ? 'availrequest' : 'availjoin'}" data-s="${s.id}">${isDouble ? 'זמין/ה – בקשת משמרת כפולה' : 'זמין/ה – שבצו אותי'}</button><small>${reason}. בלחיצה הזמינות שלך תתעדכן כך שתכסה את המשמרת.${isDouble ? ' ' + dblNote : ''}</small>`;
         else if (isDouble && !reason)
@@ -2140,7 +2161,7 @@ function startSession(s) {
   const mgr = s.role === 'manager';
   const me = mgr ? null : store.roster.find(r => r.id === s.empId);
   if (!mgr && !me) { logout(); return; }
-  document.getElementById('whoPill').textContent = mgr ? '🧑‍💼 מנהל/ת' : `👤 ${me.name}`;
+  document.getElementById('whoPill').textContent = mgr ? '🧑‍💼 אחמ״ש' : `👤 ${me.name}`;
   document.getElementById('mgrTabs').hidden = !mgr;
   document.getElementById('empHome').hidden = mgr;
   document.getElementById('empDay').hidden = mgr;
