@@ -512,6 +512,16 @@
   .tod-evening { background: #e1f1ff; color: #1263b0; }
   .tod-night   { background: #efeaff; color: #5b3fc4; }
 
+  /* double-shift requests */
+  .pending-tag { display: inline-block; font-size: 13px; font-weight: 700; color: #9a5b00; background: var(--warn-bg); border-radius: 999px; padding: 6px 12px; margin-bottom: 6px; }
+  .pending-tag.sm { font-size: 11px; padding: 1px 7px; margin: 0; white-space: nowrap; }
+  .req-box { margin-top: 12px; border-color: #f5d58a; background: #fffbf0; }
+  .req-list { list-style: none; margin: 0; padding: 0; }
+  .req-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--border); flex-wrap: wrap; }
+  .req-list li:first-child { border-top: none; }
+  .req-list .unavail-text { display: block; }
+  .req-list button { padding: 7px 16px; }
+
   /* employee quick availability */
   .quick-avail { margin-bottom: 12px; }
   .quick-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
@@ -1532,6 +1542,8 @@ function renderCalendar() {
       const st = dayStatus(k);
       if (st) status = `<div class="cal-status"><span class="dot ${st}"></span><span>${{ ok: 'תקין', bad: 'יש בעיות', warn: 'חסר מידע' }[st]}</span></div>`;
       else if (isEditable(k)) status = `<div class="cal-status"><span class="dot none"></span><span>טרם שובץ</span></div>`;
+      const nReq = day && !isPast(k) ? (day.requests || []).length : 0;
+      if (nReq) status = `<span class="pending-tag sm">⏳ ${nReq} ${nReq > 1 ? 'בקשות' : 'בקשה'}</span>` + status;
     } else if (day && me) {
       const mine = day.shifts.filter(s => day.assign.includes(key(me.id, s.id)));
       if (mine.length) status = `<div class="cal-status">${mine.map(s => `<span class="mychip">${timeOfDay(s.start).icon} ${esc(shiftName(s))}</span>`).join(' ')}</div>`;
@@ -1614,13 +1626,33 @@ function managerTools(k) {
     </div>
   </div>`;
 }
+// employee requests for a second shift on the same day, waiting for the manager
+function requestsBox(k) {
+  const day = peekDay(k);
+  const reqs = day ? (day.requests || []) : [];
+  if (isPast(k) || !reqs.length) return '';
+  const hrs = iv => (iv[1] - iv[0]) / 60;
+  const rows = reqs.map(rk => {
+    const [eid, sid] = rk.split('|').map(Number);
+    const r = rosterById(eid), s = day.shifts.find(x => x.id === sid);
+    if (!r || !s) return '';
+    const mine = day.shifts.filter(x => day.assign.includes(key(eid, x.id)));
+    const total = [...mine, s].reduce((t, x) => t + (interval(x.start, x.end) ? hrs(interval(x.start, x.end)) : 0), 0);
+    return `<li><span>${avatar(r)}</span><span style="flex:1"><b>${esc(r.name)}</b> מבקש/ת להוסיף את משמרת <b>${esc(shiftName(s))}</b> ${range(s.start, s.end)}.
+        <span class="unavail-text">כבר משובץ/ת: ${mine.length ? mine.map(x => `${esc(shiftName(x))} ${range(x.start, x.end)}`).join(', ') : 'אין'} · סך הכול ביום: <b>${Math.round(total * 10) / 10} שעות</b></span></span>
+      <button class="join" data-mact="approveReq" data-r="${rk}">אישור</button><button class="leave" data-mact="declineReq" data-r="${rk}">דחייה</button></li>`;
+  }).join('');
+  return `<div class="tool-box req-box"><h4>⏳ בקשות למשמרת כפולה</h4>
+    <p class="unavail-text">עובדים שכבר משובצים ביום הזה וביקשו משמרת נוספת. השיבוץ ייכנס רק אחרי אישור, כדי למנוע שעות נוספות בלי אישור.</p>
+    <ul class="req-list">${rows}</ul></div>`;
+}
 function renderManagerDay(k) {
   const head = document.getElementById('mgrDayHead');
   head.hidden = false;
   const notOpen = !isPast(k) && !isEditable(k);
   const dayLocked = isLocked(k);
   const noData = isPast(k) && !peekDay(k);
-  head.innerHTML = dayHeader(k) + managerTools(k) + (dayLocked ? '' : notOpen ? lockedMsg() : noData ? '<div class="notice">אין נתוני שיבוץ שמורים ליום הזה.</div>'
+  head.innerHTML = dayHeader(k) + requestsBox(k) + managerTools(k) + (dayLocked ? '' : notOpen ? lockedMsg() : noData ? '<div class="notice">אין נתוני שיבוץ שמורים ליום הזה.</div>'
     : isPast(k) ? '<div class="notice">יום שעבר: אפשר לצפות בשיבוץ ובתוצאות הבדיקה, אבל לא לשנות אותם.</div>' : '');
   const showEditor = !notOpen && !noData && !(dayLocked && !isPast(k));
   document.getElementById('editor').hidden = !showEditor;
@@ -1633,6 +1665,11 @@ document.getElementById('mgrDayHead').addEventListener('click', ev => {
   const act = b.dataset.mact;
   if (act === 'lock') store.locks[k] = document.getElementById('lockReason').value.trim();
   if (act === 'unlock') delete store.locks[k];
+  if (act === 'approveReq' || act === 'declineReq') {
+    const day = getDay(k), rk = b.dataset.r;
+    day.requests = (day.requests || []).filter(a => a !== rk);
+    if (act === 'approveReq' && !day.assign.includes(rk)) { day.assign.push(rk); addMember(day, Number(rk.split('|')[0])); }
+  }
   if (act === 'addEvent') {
     const title = document.getElementById('evTitle').value.trim();
     if (!title) { document.getElementById('evTitle').focus(); return; }
@@ -1770,9 +1807,17 @@ function renderEmployeeDay(k) {
         const hoursOnly = !closed && iv && !(myAv.late || myAv.early)
           && (!myAv.available || !myWin || !coversShift(myWin, iv))
           && !mineIv.some(x => overlaps(x.iv, iv)) && !(req && people.length >= req);
-        action = hoursOnly
-          ? `<button class="join" data-act="availjoin" data-s="${s.id}">זמין/ה – שבצו אותי</button><small>${reason}. בלחיצה הזמינות שלך תתעדכן כך שתכסה את המשמרת.</small>`
-          : `<button class="join" data-act="join" data-s="${s.id}" ${reason ? 'disabled' : ''}>שבצו אותי</button>${reason ? `<small>${reason}</small>` : ''}`;
+        // a second shift on the same day goes to the manager for approval (avoids unapproved overtime)
+        const isDouble = mineIv.length > 0;
+        const dblNote = 'כבר יש לך משמרת ביום הזה. משמרת נוספת עוברת לאישור המנהל, כדי שלא ייווצרו שעות נוספות בלי אישור.';
+        if ((day.requests || []).includes(key(me.id, s.id)))
+          action = `<span class="pending-tag">⏳ ממתין לאישור מנהל</span><button class="leave" data-act="unrequest" data-s="${s.id}">ביטול הבקשה</button>`;
+        else if (hoursOnly)
+          action = `<button class="join" data-act="${isDouble ? 'availrequest' : 'availjoin'}" data-s="${s.id}">${isDouble ? 'זמין/ה – בקשת משמרת כפולה' : 'זמין/ה – שבצו אותי'}</button><small>${reason}. בלחיצה הזמינות שלך תתעדכן כך שתכסה את המשמרת.${isDouble ? ' ' + dblNote : ''}</small>`;
+        else if (isDouble && !reason)
+          action = `<button class="join" data-act="request" data-s="${s.id}">בקשת משמרת כפולה</button><small>${dblNote}</small>`;
+        else
+          action = `<button class="join" data-act="join" data-s="${s.id}" ${reason ? 'disabled' : ''}>שבצו אותי</button>${reason ? `<small>${reason}</small>` : ''}`;
       }
     }
     const warnMine = mine && canAct && (!myAv.available || effW === 'none' || (myWin && iv && !coversShift(myWin, iv)))
@@ -1826,13 +1871,21 @@ document.getElementById('empDay').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
   const day = getDay(selectedKey);
   const k = key(session.empId, Number(b.dataset.s));
-  if (b.dataset.act === 'availjoin' && !day.assign.includes(k)) {
+  const act = b.dataset.act;
+  if ((act === 'availjoin' || act === 'availrequest') && !day.assign.includes(k)) {
     const s = day.shifts.find(x => x.id === Number(b.dataset.s));
     const av = availOf(day, me);
     const raw = av.available ? interval(av.from, av.to) : null;
     setWindowFromShifts(av, [interval(s.start, s.end), ...(raw ? [raw] : [])]);
-    day.assign.push(k); addMember(day, session.empId);
+    addMember(day, session.empId);
+    if (act === 'availjoin') day.assign.push(k);
   }
+  if ((act === 'request' || act === 'availrequest') && !day.assign.includes(k)) {
+    day.requests = day.requests || [];
+    if (!day.requests.includes(k)) day.requests.push(k);
+    addMember(day, session.empId);
+  }
+  if (act === 'unrequest') day.requests = (day.requests || []).filter(a => a !== k);
   if (b.dataset.act === 'join' && !day.assign.includes(k)) { day.assign.push(k); addMember(day, session.empId); }
   if (b.dataset.act === 'leave') day.assign = day.assign.filter(a => a !== k);
   saveStore(); refreshEmployee();
