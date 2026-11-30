@@ -210,131 +210,288 @@
     section.card { padding: 18px 16px; }
     .hint { padding-right: 0; }
   }
+
+  /* ---------- v2: login, topbar, tabs ---------- */
+  [hidden] { display: none !important; }
+  .login-wrap { max-width: 900px; margin: -70px auto 0; padding: 0 16px 60px; position: relative; z-index: 2; }
+  .login-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .login-card {
+    background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px; border: 1px solid rgba(228,232,240,.7);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .login-card .big-ico { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .login-card.mgr .big-ico { background: linear-gradient(135deg, #eef0ff, #f3e8ff); }
+  .login-card.emp .big-ico { background: linear-gradient(135deg, #e7f8ef, #e0f2fe); }
+  .login-card h2 { font-size: 21px; }
+  .login-card ul { margin: 0; padding-right: 18px; color: var(--muted); font-size: 14px; }
+  .login-card li { margin: 3px 0; }
+  .login-card select { width: 100%; padding: 10px 12px; }
+  .login-card button.primary { width: 100%; padding: 13px; font-size: 16px; margin-top: auto; }
+  .login-note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 18px; }
+
+  .topbar {
+    background: linear-gradient(135deg, #4338ca 0%, #6d28d9 60%, #a21caf 120%); color: #fff;
+    padding: 14px 24px 64px;
+  }
+  .topbar-inner { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .topbar h1 { margin: 0; font-size: 22px; }
+  .topbar .who { margin-right: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .role-pill { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3); padding: 4px 12px; border-radius: 999px; font-weight: 600; }
+  .topbar button { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.35); }
+  .topbar button:hover { background: rgba(255,255,255,.26); }
+  .app-main { margin-top: -48px; }
+
+  .tabs { display: inline-flex; background: #fff; border-radius: 14px; padding: 5px; box-shadow: var(--shadow); margin-bottom: 18px; gap: 4px; }
+  .tabs button { border: none; background: transparent; border-radius: 10px; padding: 9px 18px; font-weight: 600; color: var(--muted); }
+  .tabs button.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 4px 12px rgba(91,91,214,.3); }
+
+  /* ---------- calendar ---------- */
+  .cal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cal-head h2 { margin-left: auto; }
+  .cal-head .heb-range { color: var(--muted); font-size: 14px; font-weight: 400; }
+  .cal-nav { display: flex; gap: 6px; }
+  .cal-nav button { padding: 6px 12px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-dow { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+  .cal-day {
+    min-height: 96px; border: 1px solid var(--border); border-radius: 12px; padding: 6px 7px; background: #fff;
+    cursor: pointer; display: flex; flex-direction: column; gap: 3px; text-align: right; font: inherit; color: inherit;
+    transition: border-color .15s, box-shadow .15s, transform .15s; position: relative;
+  }
+  .cal-day:hover { border-color: #b9bdf3; box-shadow: 0 4px 14px rgba(16,24,40,.08); transform: translateY(-1px); background: #fff; }
+  .cal-day .dnum { display: flex; justify-content: space-between; align-items: baseline; }
+  .cal-day .dnum b { font-size: 15px; }
+  .cal-day .dnum small { color: var(--muted); font-size: 11px; }
+  .cal-day.other { opacity: .38; }
+  .cal-day.past { background: #fafbfc; }
+  .cal-day.past .dnum b { color: #8a91a2; }
+  .cal-day.shabbat { background: #f7f5ff; }
+  .cal-day.vac { background-image: linear-gradient(180deg, rgba(20,184,166,.07), rgba(20,184,166,.07)); }
+  .cal-day.window { border-color: #c7caf6; }
+  .cal-day.today { border: 2px solid var(--primary); }
+  .cal-day.today .dnum b { color: var(--primary); }
+  .cal-day.selected { box-shadow: 0 0 0 3px #c7caf6; border-color: var(--primary); }
+  .hol { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 6px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hol.chag { background: #fde2e2; color: #a61b1b; }
+  .hol.moed { background: #ffedd5; color: #9a3412; }
+  .hol.erev { background: #fef3c7; color: #8a5a00; }
+  .hol.fast { background: #e8eaee; color: #3b4352; }
+  .hol.memorial { background: #e0e4f5; color: #2e3a75; }
+  .hol.national { background: #dbeafe; color: #1e40af; }
+  .hol.happy { background: #fce7f3; color: #9d174d; }
+  .hol.vacation { background: #ccfbf1; color: #115e59; }
+  .cal-status { margin-top: auto; display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dot.ok { background: var(--ok-line); } .dot.bad { background: var(--bad-line); } .dot.warn { background: var(--warn-line); } .dot.none { background: #cfd4e2; }
+  .mychip { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; }
+  .cal-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 12.5px; color: var(--muted); align-items: center; }
+  .cal-legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-left: 4px; }
+  .month-hols { margin-top: 14px; background: #f8f9fc; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; }
+  .month-hols b { display: block; margin-bottom: 6px; }
+  .month-hols ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+
+  /* ---------- day panel ---------- */
+  .day-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .day-head h2 { margin: 0; }
+  .mode-pill { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .mode-pill.edit { background: var(--ok-bg); color: var(--ok); }
+  .mode-pill.past { background: #eef0f4; color: #4b5366; }
+  .mode-pill.locked { background: var(--warn-bg); color: var(--warn); }
+  .notice { background: #f6f7ff; border-radius: 12px; padding: 12px 14px; color: #3b4256; font-size: 14px; margin: 10px 0; }
+  .notice.warn { background: var(--warn-bg); color: var(--warn); }
+  .ro button.del, .ro button.add, .ro .check-wrap { display: none; }
+  .sub-title { font-size: 16px; margin: 18px 0 10px; display: flex; align-items: center; gap: 8px; }
+
+  .es-list { display: grid; gap: 12px; }
+  .es-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: #fff; }
+  .es-card.mine { border-color: #b9bdf3; background: linear-gradient(135deg, #f7f7ff, #fbf7ff); }
+  .es-card .es-main { flex: 1; min-width: 220px; }
+  .es-card h4 { margin: 0 0 4px; font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .people { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .person { display: inline-flex; align-items: center; gap: 6px; background: #f3f4f8; border-radius: 999px; padding: 2px 10px 2px 3px; font-size: 13px; }
+  .person .avatar { width: 24px; height: 24px; font-size: 11px; }
+  .person.me { background: #e6e7ff; font-weight: 700; }
+  .es-action { text-align: center; min-width: 170px; }
+  .es-action button { width: 100%; }
+  .es-action small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; max-width: 220px; }
+  button.join { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; border: none; font-weight: 700; padding: 10px 16px; border-radius: 999px; }
+  button.join:hover { background: linear-gradient(135deg, var(--primary), var(--primary-2)); transform: translateY(-1px); }
+  button.leave { color: var(--bad); border-color: #f0c4c0; background: #fff; font-weight: 600; padding: 10px 16px; border-radius: 999px; }
+  button.leave:hover { background: var(--bad-bg); }
+  button:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+  .avail-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #f8f9fc; border-radius: 12px; padding: 12px 14px; }
+  .avail-form label { font-size: 13.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .upcoming { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .up-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; background: #fff; text-align: right; font: inherit; }
+  .up-item:hover { border-color: #b9bdf3; background: #fff; }
+  .up-item b { display: block; }
+  .up-item span { color: var(--muted); font-size: 13px; }
+  .kpis { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .kpi { background: #f8f9fc; border-radius: 12px; padding: 10px 14px; min-width: 140px; }
+  .kpi b { font-size: 22px; display: block; color: var(--primary); }
+  .kpi span { color: var(--muted); font-size: 13px; }
+
+  .emp-cell select { flex: 1; min-width: 140px; }
+  .emp-cell input[type=text] { flex: 1; }
+
+  @media (max-width: 700px) {
+    .cal-day { min-height: 70px; padding: 4px; }
+    .hol { font-size: 9.5px; padding: 0 3px; }
+    .cal-status span { display: none; }
+  }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="hero-inner">
-    <span class="hero-badge">🗓️ כלי לאחראי משמרת</span>
-    <h1>בדיקת שיבוץ משמרות</h1>
-    <p>מזינים את המשמרות של היום, את זמינות העובדים ואת השיבוץ. בלחיצה אחת הכלי מסמן משמרות לא מאוישות ועובדים ששובצו כשאינם זמינים.</p>
-    <div class="hero-steps">
-      <span><b>1</b> משמרות</span>
-      <span><b>2</b> זמינות עובדים</span>
-      <span><b>3</b> שיבוץ ובדיקה</span>
+<!-- ======================= LOGIN ======================= -->
+<div id="loginView">
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="hero-badge">🗓️ ניהול ובדיקת שיבוץ משמרות</span>
+      <h1>בדיקת שיבוץ משמרות</h1>
+      <p>מנהלים משבצים ובודקים בלחיצה אחת שאין משמרת חסרה ואין עובד ששובץ כשאינו זמין. עובדים רואים את הלוח, מעדכנים זמינות ונרשמים למשמרות עד שבוע קדימה.</p>
+    </div>
+  </header>
+  <div class="login-wrap">
+    <div class="login-grid">
+      <div class="login-card emp">
+        <span class="big-ico">👩‍🍳</span>
+        <h2>כניסת עובדים</h2>
+        <ul>
+          <li>צפייה בלוח המשמרות, כולל משמרות עבר</li>
+          <li>רואים מי משובץ בכל משמרת</li>
+          <li>עדכון הזמינות שלך והרשמה למשמרות, עד שבוע קדימה</li>
+        </ul>
+        <label class="unavail-text" for="empPick">מי את/ה?</label>
+        <select id="empPick"></select>
+        <button class="primary" id="loginEmp">כניסה כעובד/ת</button>
+      </div>
+      <div class="login-card mgr">
+        <span class="big-ico">🧑‍💼</span>
+        <h2>כניסת מנהל</h2>
+        <ul>
+          <li>צפייה בכל העובדים ובכל המשמרות</li>
+          <li>עריכת משמרות, זמינות ושיבוצים של כולם</li>
+          <li>בדיקת השיבוץ: משמרות לא מאוישות ועובדים לא זמינים</li>
+        </ul>
+        <button class="primary" id="loginMgr">כניסה כמנהל/ת</button>
+      </div>
+    </div>
+    <p class="login-note">זהו אבטיפוס: אין סיסמאות, והנתונים נשמרים רק בדפדפן הזה. בגרסה אמיתית כל משתמש יזדהה וההרשאות ייאכפו בשרת.</p>
+  </div>
+</div>
+
+<!-- ======================= APP ======================= -->
+<div id="appView" hidden>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <h1>🗓️ בדיקת שיבוץ משמרות</h1>
+      <div class="who"><span class="role-pill" id="whoPill"></span><button id="logout">יציאה</button></div>
     </div>
   </div>
-</header>
 
-<main>
-  <section class="card">
-    <div class="samples-head">
-      <div>
-        <h3>רוצים לראות איך זה עובד?</h3>
-        <p>טענו דוגמה מוכנה, או מחקו הכול והזינו נתונים משלכם.</p>
+  <main class="app-main">
+    <div class="tabs" id="mgrTabs" hidden>
+      <button data-tab="board" class="active">📅 לוח שיבוצים</button>
+      <button data-tab="roster">👥 מאגר עובדים</button>
+      <button data-tab="sandbox">🧪 בודק עם דוגמאות</button>
+    </div>
+
+    <!-- roster management (manager) -->
+    <section class="card" id="rosterCard" hidden>
+      <h2><span class="step">👥</span> מאגר העובדים</h2>
+      <p class="hint">זו הרשימה שממנה בוחרים עובדים בשיבוץ ובמסך הכניסה. כאן מוסיפים עובד, משנים שם או מסירים עובד, וקובעים את הזמינות הרגילה שלו. הזמינות הרגילה היא ברירת המחדל לכל יום חדש.</p>
+      <table id="rosterTable">
+        <thead><tr><th>שם העובד</th><th>זמינות רגילה</th><th>משעה</th><th>עד שעה</th><th>משמרות בלוח</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="row-actions"><button class="add" id="addRoster">+ הוספת עובד למאגר</button></div>
+    </section>
+
+    <!-- employee summary -->
+    <section class="card" id="empHome" hidden></section>
+
+    <!-- calendar -->
+    <section class="card" id="calCard">
+      <div class="cal-head">
+        <h2><span class="step">📅</span> <span id="calTitle"></span> <span class="heb-range" id="calHeb"></span></h2>
+        <div class="cal-nav">
+          <button id="calPrev" title="החודש הקודם">→</button>
+          <button id="calToday">היום</button>
+          <button id="calNext" title="החודש הבא">←</button>
+        </div>
       </div>
-      <button class="link-btn" id="clearAll">ניקוי הכול</button>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend" id="calLegend"></div>
+      <div class="month-hols" id="monthHols"></div>
+    </section>
+
+    <!-- employee day panel -->
+    <section class="card" id="empDay" hidden></section>
+
+    <!-- manager day header -->
+    <section class="card" id="mgrDayHead" hidden></section>
+
+    <!-- editor (manager day / sandbox) -->
+    <div id="editor" hidden>
+      <section class="card" id="samplesCard" hidden>
+        <div class="samples-head">
+          <div>
+            <h3>רוצים לראות איך זה עובד?</h3>
+            <p>טענו דוגמה מוכנה, או מחקו הכול והזינו נתונים משלכם. הנתונים כאן לא נשמרים בלוח.</p>
+          </div>
+          <button class="link-btn" id="clearAll">ניקוי הכול</button>
+        </div>
+        <div class="samples">
+          <button class="sample-btn" data-sample="ok"><span class="ico ok">✅</span><span><b>דוגמה 1: שיבוץ תקין</b><small>כל המשמרות מאוישות</small></span></button>
+          <button class="sample-btn" data-sample="problems"><span class="ico bad">⚠️</span><span><b>דוגמה 2: שיבוץ עם בעיות</b><small>חוסר איוש, עובד לא זמין, שיבוץ כפול</small></span></button>
+          <button class="sample-btn" data-sample="edge"><span class="ico warn">❓</span><span><b>דוגמה 3: מידע חסר</b><small>שעות חסרות ומשמרת בלי מחליף</small></span></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">1</span> משמרות היום</h2>
+        <p class="hint">לכל משמרת: שם, שעת התחלה וסיום, וכמה עובדים צריך בה. משמרת שמסתיימת אחרי חצות (למשל <bdi dir="ltr">23:00–07:00</bdi>) נחשבת כמשמרת לילה.</p>
+        <table id="shiftsTable">
+          <thead><tr><th>שם המשמרת</th><th>התחלה</th><th>סיום</th><th>עובדים נדרשים</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="row-actions"><button class="add" id="addShift">+ הוספת משמרת</button></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">2</span> עובדים וזמינות</h2>
+        <p class="hint">בוחרים עובד מהרשימה, ולכל עובד מסמנים אם הוא זמין ביום הזה ובאילו שעות. עובד נחשב זמין למשמרת רק אם הזמינות שלו מכסה את כל המשמרת. <span id="rosterHint"></span></p>
+        <table id="empTable">
+          <thead><tr><th>שם העובד</th><th>זמין?</th><th>זמין משעה</th><th>עד שעה</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="row-actions"><button class="add" id="addEmp">+ הוספת עובד</button></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">3</span> השיבוץ</h2>
+        <p class="hint">סמנו לכל משמרת את העובדים ששובצו אליה.</p>
+        <div class="grid-wrap"><table id="grid"></table></div>
+        <div class="check-wrap">
+          <button class="primary" id="checkBtn">🔍 בדיקת השיבוץ</button>
+          <p>הבדיקה רצה בדפדפן בלבד. שום מידע לא נשלח לשום מקום.</p>
+        </div>
+      </section>
+
+      <section class="card" id="resultsCard" hidden>
+        <h2><span class="step">✓</span> תוצאות הבדיקה</h2>
+        <div id="results"></div>
+      </section>
     </div>
-    <div class="samples">
-      <button class="sample-btn" data-sample="ok"><span class="ico ok">✅</span><span><b>דוגמה 1: שיבוץ תקין</b><small>כל המשמרות מאוישות</small></span></button>
-      <button class="sample-btn" data-sample="problems"><span class="ico bad">⚠️</span><span><b>דוגמה 2: שיבוץ עם בעיות</b><small>חוסר איוש, עובד לא זמין, שיבוץ כפול</small></span></button>
-      <button class="sample-btn" data-sample="edge"><span class="ico warn">❓</span><span><b>דוגמה 3: מידע חסר</b><small>שעות חסרות ומשמרת בלי מחליף</small></span></button>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2><span class="step">1</span> משמרות היום</h2>
-    <p class="hint">לכל משמרת: שם, שעת התחלה וסיום, וכמה עובדים צריך בה. משמרת שמסתיימת אחרי חצות (למשל <bdi dir="ltr">23:00–07:00</bdi>) נחשבת כמשמרת לילה.</p>
-    <table id="shiftsTable">
-      <thead><tr><th>שם המשמרת</th><th>התחלה</th><th>סיום</th><th>עובדים נדרשים</th><th></th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <div class="row-actions"><button class="add" id="addShift">+ הוספת משמרת</button></div>
-  </section>
-
-  <section class="card">
-    <h2><span class="step">2</span> עובדים וזמינות</h2>
-    <p class="hint">לכל עובד: האם הוא זמין היום, ואם כן, באילו שעות. עובד נחשב זמין למשמרת רק אם הזמינות שלו מכסה את כל המשמרת.</p>
-    <table id="empTable">
-      <thead><tr><th>שם העובד</th><th>זמין היום?</th><th>זמין משעה</th><th>עד שעה</th><th></th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <div class="row-actions"><button class="add" id="addEmp">+ הוספת עובד</button></div>
-  </section>
-
-  <section class="card">
-    <h2><span class="step">3</span> השיבוץ</h2>
-    <p class="hint">סמנו לכל משמרת את העובדים ששובצו אליה.</p>
-    <div class="grid-wrap"><table id="grid"></table></div>
-    <div class="check-wrap">
-      <button class="primary" id="checkBtn">🔍 בדיקת השיבוץ</button>
-      <p>הבדיקה רצה בדפדפן בלבד. שום מידע לא נשלח לשום מקום.</p>
-    </div>
-  </section>
-
-  <section class="card" id="resultsCard" hidden>
-    <h2><span class="step">✓</span> תוצאות הבדיקה</h2>
-    <div id="results"></div>
-  </section>
-</main>
+  </main>
+</div>
 <footer>אבטיפוס שנבנה במסגרת הקורס "AI למנהלים", המרכז האקדמי רופין</footer>
 
 <script>
-/* ---------- state ---------- */
-let nextId = 1;
-const uid = () => nextId++;
-let shifts = [];
-let employees = [];
-let assign = new Set();          // "empId|shiftId"
-let checkedOnce = false;
-let stale = false;
-
-const key = (e, s) => e + '|' + s;
-
-/* ---------- sample data ---------- */
-function loadSample(name) {
-  nextId = 1; assign = new Set();
-  const S = (n, a, b, r) => ({ id: uid(), name: n, start: a, end: b, required: r });
-  const E = (n, av, a, b) => ({ id: uid(), name: n, available: av, from: a, to: b });
-
-  if (name === 'ok') {
-    shifts = [S('בוקר', '07:00', '15:00', 2), S('ערב', '15:00', '23:00', 2)];
-    employees = [
-      E('דנה', true, '07:00', '15:00'), E('יוסי', true, '07:00', '16:00'),
-      E('מיכל', true, '15:00', '23:00'), E('אבי', true, '14:00', '23:00'),
-      E('רונית', false, '', '')
-    ];
-    link('דנה', 'בוקר'); link('יוסי', 'בוקר'); link('מיכל', 'ערב'); link('אבי', 'ערב');
-  } else if (name === 'problems') {
-    shifts = [S('בוקר', '07:00', '15:00', 3), S('צהריים', '11:00', '19:00', 1), S('ערב', '15:00', '23:00', 2)];
-    employees = [
-      E('דנה', true, '07:00', '15:00'), E('יוסי', true, '09:00', '17:00'),
-      E('מיכל', true, '15:00', '23:00'), E('אבי', false, '', ''),
-      E('רונית', true, '07:00', '23:00'), E('עומר', true, '11:00', '19:00')
-    ];
-    link('דנה', 'בוקר'); link('יוסי', 'בוקר'); link('רונית', 'בוקר');
-    link('רונית', 'צהריים');
-    link('מיכל', 'ערב'); link('אבי', 'ערב');
-  } else if (name === 'edge') {
-    shifts = [S('בוקר', '07:00', '15:00', 2), S('ערב', '15:00', '', 2), S('לילה', '23:00', '07:00', 1)];
-    employees = [
-      E('דנה', true, '07:00', '15:00'), E('יוסי', true, '', ''),
-      E('מיכל', true, '15:00', '23:00'), E('', true, '07:00', '15:00')
-    ];
-    link('דנה', 'בוקר'); link('יוסי', 'בוקר'); link('מיכל', 'ערב');
-  }
-  checkedOnce = false; stale = false;
-  renderAll();
-  document.getElementById('resultsCard').hidden = true;
-}
-function link(empName, shiftName) {
-  const e = employees.find(x => x.name === empName);
-  const s = shifts.find(x => x.name === shiftName);
-  if (e && s) assign.add(key(e.id, s.id));
-}
-
-/* ---------- helpers ---------- */
+/* =====================================================================
+   helpers
+   ===================================================================== */
 function esc(str) {
   return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -349,6 +506,9 @@ function interval(a, b) {
   if (s === null || e === null) return null;
   return [s, e <= s ? e + 1440 : e];
 }
+const coversShift = (win, iv) => !!(win && iv && win[0] <= iv[0] && win[1] >= iv[1]);
+const overlaps = (a, b) => !!(a && b && a[0] < b[1] && b[0] < a[1]);
+const key = (e, s) => e + '|' + s;
 const shiftName = s => s.name.trim() || 'משמרת ללא שם';
 const empName = e => e.name.trim() || 'עובד ללא שם';
 const range = (a, b) => `<bdi dir="ltr">${a}–${b}</bdi>`;
@@ -362,104 +522,201 @@ function timeOfDay(start) {
   return { cls: 'night', icon: '🌙', label: 'לילה' };
 }
 function avatar(e) {
-  const name = e.name.trim();
+  const name = (e.name || '').trim();
   let hash = 0;
   for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
   const bg = name ? `hsl(${hash}, 62%, 52%)` : '#b8bfcc';
-  const op = e.available ? 1 : .45;
+  const op = e.available === false ? .45 : 1;
   return `<span class="avatar" style="background:${bg};opacity:${op}">${name ? esc(name[0]) : '?'}</span>`;
 }
 
-/* ---------- rendering ---------- */
-function renderShifts() {
-  const tb = document.querySelector('#shiftsTable tbody');
-  if (!shifts.length) { tb.innerHTML = '<tr><td colspan="5" class="empty-msg">עדיין אין משמרות. לחצו על "הוספת משמרת".</td></tr>'; return; }
-  tb.innerHTML = shifts.map(s => `
-    <tr data-id="${s.id}">
-      <td><input type="text" data-f="name" value="${esc(s.name)}" placeholder="למשל: בוקר" class="${s.name.trim() ? '' : 'missing'}"></td>
-      <td><input type="time" data-f="start" value="${esc(s.start)}" class="${s.start ? '' : 'missing'}"></td>
-      <td><input type="time" data-f="end" value="${esc(s.end)}" class="${s.end ? '' : 'missing'}"></td>
-      <td><input type="number" min="1" data-f="required" value="${esc(s.required)}" class="${s.required >= 1 ? '' : 'missing'}"></td>
-      <td><button class="del" title="מחיקת משמרת">✕</button></td>
-    </tr>`).join('');
-}
-function renderEmployees() {
-  const tb = document.querySelector('#empTable tbody');
-  if (!employees.length) { tb.innerHTML = '<tr><td colspan="5" class="empty-msg">עדיין אין עובדים. לחצו על "הוספת עובד".</td></tr>'; return; }
-  tb.innerHTML = employees.map(e => `
-    <tr data-id="${e.id}">
-      <td><input type="text" data-f="name" value="${esc(e.name)}" placeholder="שם העובד" class="${e.name.trim() ? '' : 'missing'}"></td>
-      <td>
-        <select data-f="available">
-          <option value="yes" ${e.available ? 'selected' : ''}>זמין</option>
-          <option value="no" ${!e.available ? 'selected' : ''}>לא זמין היום</option>
-        </select>
-      </td>
-      ${e.available
-        ? `<td><input type="time" data-f="from" value="${esc(e.from)}" class="${e.from ? '' : 'missing'}"></td>
-           <td><input type="time" data-f="to" value="${esc(e.to)}" class="${e.to ? '' : 'missing'}"></td>`
-        : `<td colspan="2" class="unavail-text">—</td>`}
-      <td><button class="del" title="מחיקת עובד">✕</button></td>
-    </tr>`).join('');
-}
-function renderGrid(cellMarks = {}) {
-  const g = document.getElementById('grid');
-  if (!shifts.length || !employees.length) {
-    g.innerHTML = '<tr><td class="empty-msg">כדי לשבץ צריך לפחות משמרת אחת ועובד אחד.</td></tr>';
-    return;
-  }
-  let html = '<thead><tr><th>עובד</th>' + shifts.map(s => {
-    const t = timeOfDay(s.start);
-    return `<th class="shift-head"><span class="tod tod-${t.cls}">${t.icon} ${t.label}</span><span class="sname">${esc(shiftName(s))}</span><small>${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'} · נדרשים ${s.required || '?'}</small></th>`;
-  }).join('') + '</tr></thead><tbody>';
-  html += employees.map(e => {
-    const avail = e.available ? (e.from && e.to ? range(e.from, e.to) : 'שעות חסרות') : 'לא זמין היום';
-    return `<tr><td><div class="emp-cell">${avatar(e)}<div><b>${esc(empName(e))}</b><span class="unavail-text">${avail}</span></div></div></td>` +
-      shifts.map(s => {
-        const k = key(e.id, s.id);
-        const cls = cellMarks[k] ? 'cell-' + cellMarks[k] : '';
-        return `<td class="${cls}"><input type="checkbox" data-k="${k}" ${assign.has(k) ? 'checked' : ''} aria-label="שיבוץ ${esc(empName(e))} למשמרת ${esc(shiftName(s))}"></td>`;
-      }).join('') + '</tr>';
-  }).join('');
-  g.innerHTML = html + '</tbody>';
-}
-function renderAll() { renderShifts(); renderEmployees(); renderGrid(); }
+/* ---------- dates ---------- */
+const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const TODAY = (() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12); })();
+const TODAY_KEY = dkey(TODAY);
+const MAX_AHEAD = 7;
+const LAST_KEY = dkey(addDays(TODAY, MAX_AHEAD));
+const isPast = k => k < TODAY_KEY;
+const isEditable = k => k >= TODAY_KEY && k <= LAST_KEY;
+const DOW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const fmtLong = new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtShort = new Intl.DateTimeFormat('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
+const fmtMonth = new Intl.DateTimeFormat('he-IL', { month: 'long', year: 'numeric' });
+const fmtHebEn = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' });
+const fmtHebHe = new Intl.DateTimeFormat('he-u-ca-hebrew', { day: 'numeric', month: 'long' });
+const fmtHebMonthHe = new Intl.DateTimeFormat('he-u-ca-hebrew', { month: 'long', year: 'numeric' });
 
-function markStale() {
-  if (checkedOnce && !stale) {
-    stale = true;
-    const r = document.getElementById('results');
-    r.insertAdjacentHTML('afterbegin', '<div class="stale">הנתונים השתנו מאז הבדיקה האחרונה. לחצו שוב על "בדיקת השיבוץ".</div>');
+/* ---------- Hebrew calendar & Israeli holidays ---------- */
+const hebCache = {};
+function heb(d) {
+  const k = dkey(d);
+  if (!hebCache[k]) {
+    const p = {};
+    fmtHebEn.formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    hebCache[k] = { m: p.month, d: Number(p.day) };
+  }
+  return hebCache[k];
+}
+const HOL_TYPES = {
+  chag: 'חג', moed: 'חול המועד', erev: 'ערב חג', fast: 'צום', memorial: 'יום זיכרון',
+  national: 'יום לאומי', happy: 'מועד שמח', vacation: 'חופשה'
+};
+function holidaysFor(date) {
+  const { m, d } = heb(date);
+  const dow = date.getDay();
+  const out = [];
+  const add = (name, type) => out.push({ name, type });
+  if (m === 'Elul' && d === 29) add('ערב ראש השנה', 'erev');
+  if (m === 'Tishri') {
+    if (d === 1 || d === 2) add('ראש השנה', 'chag');
+    if ((d === 3 && dow !== 6) || (d === 4 && dow === 0)) add('צום גדליה', 'fast');
+    if (d === 9) add('ערב יום כיפור', 'erev');
+    if (d === 10) add('יום כיפור', 'chag');
+    if (d === 14) add('ערב סוכות', 'erev');
+    if (d === 15) add('סוכות', 'chag');
+    if (d >= 16 && d <= 20) add('חול המועד סוכות', 'moed');
+    if (d === 21) add('הושענא רבה', 'moed');
+    if (d === 22) add('שמחת תורה', 'chag');
+  }
+  if (m === 'Kislev' && d >= 25) add(`חנוכה (נר ${d - 24})`, 'happy');
+  if (m === 'Tevet') {
+    const kislevLen = heb(addDays(date, -d)).d;          // last day of Kislev: 29 or 30
+    const candle = kislevLen - 24 + d;
+    if (candle <= 8) add(`חנוכה (נר ${candle})`, 'happy');
+    if (d === 10) add('עשרה בטבת', 'fast');
+  }
+  if (m === 'Shevat' && d === 15) add('ט״ו בשבט', 'happy');
+  if (m === 'Adar I' && d === 14) add('פורים קטן', 'happy');
+  if (m === 'Adar' || m === 'Adar II') {
+    if ((d === 13 && dow !== 6) || (d === 11 && dow === 4)) add('תענית אסתר', 'fast');
+    if (d === 14) add('פורים', 'happy');
+    if (d === 15) add('שושן פורים', 'happy');
+  }
+  if (m === 'Nisan') {
+    if (d === 14) add('ערב פסח', 'erev');
+    if (d === 15) add('פסח', 'chag');
+    if (d >= 16 && d <= 20) add('חול המועד פסח', 'moed');
+    if (d === 21) add('שביעי של פסח', 'chag');
+    if ((d === 27 && dow !== 5 && dow !== 0) || (d === 26 && dow === 4) || (d === 28 && dow === 1))
+      add('יום הזיכרון לשואה ולגבורה', 'memorial');
+  }
+  if (m === 'Iyar') {
+    // Yom HaAtzmaut moves so that neither it nor Yom HaZikaron touches Shabbat
+    const iyar5 = addDays(date, 5 - d);
+    const shift = { 5: -1, 6: -2, 1: 1 }[iyar5.getDay()] || 0;
+    const atz = dkey(addDays(iyar5, shift)), zik = dkey(addDays(iyar5, shift - 1)), k = dkey(date);
+    if (k === zik) add('יום הזיכרון לחללי מערכות ישראל', 'memorial');
+    if (k === atz) add('יום העצמאות', 'national');
+    if (d === 18) add('ל״ג בעומר', 'happy');
+    if (d === 28) add('יום ירושלים', 'national');
+  }
+  if (m === 'Sivan') {
+    if (d === 5) add('ערב שבועות', 'erev');
+    if (d === 6) add('שבועות', 'chag');
+  }
+  if (m === 'Tamuz' && ((d === 17 && dow !== 6) || (d === 18 && dow === 0))) add('צום י״ז בתמוז', 'fast');
+  if (m === 'Av') {
+    if ((d === 9 && dow !== 6) || (d === 10 && dow === 0)) add('תשעה באב', 'fast');
+    if (d === 15) add('ט״ו באב', 'happy');
+  }
+  return out;
+}
+// school summer vacation (approximate: 1.7–31.8)
+const isSummerVacation = d => d.getMonth() === 6 || d.getMonth() === 7;
+
+/* =====================================================================
+   persistent store (localStorage) + demo seed
+   ===================================================================== */
+const STORE_KEY = 'shiftChecker.v2';
+let store;
+const uid = () => store.nextId++;
+const templateShifts = () => [
+  { id: uid(), name: 'בוקר', start: '07:00', end: '15:00', required: 2 },
+  { id: uid(), name: 'ערב', start: '15:00', end: '23:00', required: 2 },
+  { id: uid(), name: 'לילה', start: '23:00', end: '07:00', required: 1 }
+];
+function seedStore() {
+  store = { v: 2, nextId: 1, roster: [], days: {} };
+  const R = (name, defAvail, defFrom, defTo) => { const r = { id: uid(), name, defAvail, defFrom, defTo }; store.roster.push(r); return r; };
+  const dana = R('דנה', true, '07:00', '15:00'), yossi = R('יוסי', true, '07:00', '16:00'),
+        michal = R('מיכל', true, '15:00', '23:00'), avi = R('אבי', true, '22:00', '08:00'),
+        ronit = R('רונית', true, '07:00', '23:00'), omer = R('עומר', true, '11:00', '19:00');
+  // past four weeks + today + tomorrow
+  for (let i = -28; i <= 1; i++) {
+    const k = dkey(addDays(TODAY, i));
+    const day = { shifts: templateShifts(), avail: {}, assign: [] };
+    const [b, e, n] = day.shifts;
+    const put = (r, s) => day.assign.push(key(r.id, s.id));
+    if (i === 1) { put(dana, b); put(michal, e); store.days[k] = day; continue; }
+    if (i % 5 === 0) {                 // a day with a gap: Yossi off, evening understaffed
+      day.avail[yossi.id] = { available: false, from: '', to: '' };
+      put(dana, b); put(ronit, b); put(michal, e); put(avi, n);
+    } else if (((i % 7) + 7) % 7 === 3) {   // Omer covers mornings
+      day.avail[omer.id] = { available: true, from: '07:00', to: '15:00' };
+      put(dana, b); put(omer, b); put(michal, e); put(ronit, e); put(avi, n);
+    } else {
+      put(dana, b); put(yossi, b); put(michal, e); put(ronit, e); put(avi, n);
+    }
+    store.days[k] = day;
   }
 }
+function loadStore() {
+  try { store = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { store = null; }
+  if (!store || store.v !== 2) { seedStore(); saveStore(); }
+}
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* storage unavailable: keep in memory */ }
+}
+// every day keeps the list of roster employees that take part in it (default: the whole roster)
+function ensureMembers(day) {
+  if (!day.members) day.members = store.roster.map(r => r.id);
+  return day;
+}
+const peekDay = k => store.days[k] ? ensureMembers(store.days[k]) : null;
+function getDay(k) {
+  if (!store.days[k]) { store.days[k] = { shifts: templateShifts(), avail: {}, assign: [] }; saveStore(); }
+  return ensureMembers(store.days[k]);
+}
+const rosterById = id => store.roster.find(r => r.id === id);
+function addMember(day, id) { if (!day.members.includes(id)) day.members.push(id); }
+function availOf(day, r) {
+  if (!day.avail[r.id]) day.avail[r.id] = { available: r.defAvail, from: r.defFrom, to: r.defTo };
+  return day.avail[r.id];
+}
+const peekAvail = (day, r) => day.avail[r.id] || { available: r.defAvail, from: r.defFrom, to: r.defTo };
+// employee objects for one day: name lives in the roster, availability in the day
+function dayEmployees(day, writable) {
+  ensureMembers(day);
+  return day.members.map(rosterById).filter(Boolean).map(r => {
+    const av = () => writable ? availOf(day, r) : peekAvail(day, r);
+    return {
+      get id() { return r.id; },
+      get name() { return r.name; }, set name(v) { r.name = v; },
+      get available() { return av().available; }, set available(v) { availOf(day, r).available = v; },
+      get from() { return av().from; }, set from(v) { availOf(day, r).from = v; },
+      get to() { return av().to; }, set to(v) { availOf(day, r).to = v; }
+    };
+  });
+}
 
-/* ---------- the check ---------- */
-function runCheck() {
+/* =====================================================================
+   the check (pure): shifts + employees + assignment set -> result
+   ===================================================================== */
+function evaluate(shifts, employees, assign) {
   const cellMarks = {};
-  const resultsEl = document.getElementById('results');
-  document.getElementById('resultsCard').hidden = false;
-  checkedOnce = true; stale = false;
+  if (!shifts.length || !employees.length) return { empty: true, cellMarks };
 
-  if (!shifts.length || !employees.length) {
-    resultsEl.innerHTML = `<div class="banner warn"><span class="bi">!</span>אי אפשר לבדוק: ${!shifts.length ? 'הוסיפו לפחות משמרת אחת' : 'הוסיפו לפחות עובד אחד'} (שלבים 1 ו-2).</div>`;
-    renderGrid();
-    return;
-  }
-
-  // employee info
   const empInfo = {};
   employees.forEach(e => {
-    let missing = [];
-    if (!e.name.trim()) missing.push('שם');
+    const missing = [];
+    if (!e.name.trim()) missing.push('שם (לא נבחר עובד מהרשימה)');
     let win = null;
-    if (e.available) {
-      win = interval(e.from, e.to);
-      if (!win) missing.push('שעות זמינות');
-    }
-    empInfo[e.id] = { e, win, missing, canVerify: !e.available || !!win };
+    if (e.available) { win = interval(e.from, e.to); if (!win) missing.push('שעות זמינות'); }
+    empInfo[e.id] = { win, missing };
   });
 
-  // shift intervals
   const shiftInfo = {};
   shifts.forEach(s => {
     const missing = [];
@@ -468,23 +725,19 @@ function runCheck() {
     if (!iv) missing.push(!s.start && !s.end ? 'שעת התחלה וסיום' : !s.start ? 'שעת התחלה' : 'שעת סיום');
     const req = Number(s.required);
     if (!(req >= 1)) missing.push('מספר עובדים נדרש');
-    shiftInfo[s.id] = { s, iv, req: req >= 1 ? req : null, missing };
+    shiftInfo[s.id] = { iv, req: req >= 1 ? req : null, missing };
   });
 
-  // double bookings: same employee in two overlapping shifts
-  const doubleBooked = {}; // key -> other shift name
+  const doubleBooked = {};
   employees.forEach(e => {
     const mine = shifts.filter(s => assign.has(key(e.id, s.id)) && shiftInfo[s.id].iv);
     for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
-      const a = shiftInfo[mine[i].id].iv, b = shiftInfo[mine[j].id].iv;
-      if (a[0] < b[1] && b[0] < a[1]) {
+      if (overlaps(shiftInfo[mine[i].id].iv, shiftInfo[mine[j].id].iv)) {
         doubleBooked[key(e.id, mine[i].id)] = shiftName(mine[j]);
         doubleBooked[key(e.id, mine[j].id)] = shiftName(mine[i]);
       }
     }
   });
-
-  const coversShift = (win, iv) => win && iv && win[0] <= iv[0] && win[1] >= iv[1];
 
   let cntOk = 0, cntUnder = 0, cntConflicts = 0, cntMissing = 0;
   const cards = shifts.map(s => {
@@ -493,44 +746,33 @@ function runCheck() {
     const lines = [];
     let valid = 0, unverified = 0, conflicts = 0;
 
-    if (info.missing.length) {
-      lines.push(['warn', `חסר מידע במשמרת: ${info.missing.join(', ')}. השלימו אותו בשלב 1 כדי שאפשר יהיה לבדוק את המשמרת.`]);
-    }
+    if (info.missing.length) lines.push(['warn', `חסר מידע במשמרת: ${info.missing.join(', ')}. השלימו אותו בשלב 1 כדי שאפשר יהיה לבדוק את המשמרת.`]);
 
     assigned.forEach(e => {
       const ei = empInfo[e.id];
       const k = key(e.id, s.id);
       const n = esc(empName(e));
       if (!e.available) {
-        lines.push(['bad', `${n} שובץ/ה אבל סומן/ה כלא זמין/ה היום.`]);
-        cellMarks[k] = 'bad'; conflicts++;
+        lines.push(['bad', `${n} שובץ/ה אבל סומן/ה כלא זמין/ה ביום הזה.`]); cellMarks[k] = 'bad'; conflicts++;
       } else if (!ei.win) {
-        lines.push(['warn', `${n}: חסרות שעות זמינות, לכן אי אפשר לוודא שהוא/היא זמין/ה. לא נספר/ת באיוש.`]);
-        cellMarks[k] = 'warn'; unverified++;
+        lines.push(['warn', `${n}: חסרות שעות זמינות, לכן אי אפשר לוודא שהוא/היא זמין/ה. לא נספר/ת באיוש.`]); cellMarks[k] = 'warn'; unverified++;
       } else if (!info.iv) {
-        lines.push(['warn', `${n}: אי אפשר לבדוק זמינות כי חסרות שעות המשמרת.`]);
-        cellMarks[k] = 'warn'; unverified++;
+        lines.push(['warn', `${n}: אי אפשר לבדוק זמינות כי חסרות שעות המשמרת.`]); cellMarks[k] = 'warn'; unverified++;
       } else if (!coversShift(ei.win, info.iv)) {
-        lines.push(['bad', `${n} זמין/ה רק ${range(e.from, e.to)}, והמשמרת היא ${range(s.start, s.end)}.`]);
-        cellMarks[k] = 'bad'; conflicts++;
+        lines.push(['bad', `${n} זמין/ה רק ${range(e.from, e.to)}, והמשמרת היא ${range(s.start, s.end)}.`]); cellMarks[k] = 'bad'; conflicts++;
       } else if (doubleBooked[k]) {
-        lines.push(['bad', `${n} שובץ/ה גם למשמרת "${esc(doubleBooked[k])}" שחופפת בשעות. לא נספר/ת עד שתוחלט משמרת אחת.`]);
-        cellMarks[k] = 'bad'; conflicts++;
+        lines.push(['bad', `${n} שובץ/ה גם למשמרת "${esc(doubleBooked[k])}" שחופפת בשעות. לא נספר/ת עד שתוחלט משמרת אחת.`]); cellMarks[k] = 'bad'; conflicts++;
       } else {
-        lines.push(['ok', `${n} – זמין/ה (${range(e.from, e.to)}).`]);
-        valid++;
+        lines.push(['ok', `${n} – זמין/ה (${range(e.from, e.to)}).`]); valid++;
       }
     });
-
     if (!assigned.length) lines.push(['bad', 'לא שובץ אף עובד למשמרת.']);
 
     let status, badge;
     const canCount = info.iv && info.req;
     if (canCount && valid < info.req) {
-      status = 'bad';
       const lack = info.req - valid;
-      badge = `לא מאוישת – חסר${lack > 1 ? 'ים' : ''} ${lack}`;
-      cntUnder++;
+      status = 'bad'; badge = `לא מאוישת – חסר${lack > 1 ? 'ים' : ''} ${lack}`; cntUnder++;
     } else if (conflicts) {
       status = 'bad'; badge = 'יש שיבוץ לא תקין';
     } else if (!canCount || unverified) {
@@ -541,21 +783,14 @@ function runCheck() {
     if (status === 'ok') cntOk++;
     if (status === 'warn' || info.missing.length || unverified) cntMissing++;
     cntConflicts += conflicts;
+    if (canCount && valid > info.req) lines.push(['warn', `שובצו ${valid} עובדים זמינים, יותר מה-${info.req} הנדרשים.`]);
 
-    if (canCount && valid > info.req) {
-      lines.push(['warn', `שובצו ${valid} עובדים זמינים, יותר מה-${info.req} הנדרשים.`]);
-    }
-
-    // suggestions for understaffed shifts
     let suggest = '';
     if (status === 'bad' && canCount && valid < info.req) {
       const free = employees.filter(e => {
         if (assign.has(key(e.id, s.id))) return false;
-        const ei = empInfo[e.id];
-        if (!e.available || !coversShift(ei.win, info.iv)) return false;
-        // not busy in an overlapping shift
-        return !shifts.some(o => o.id !== s.id && assign.has(key(e.id, o.id)) && shiftInfo[o.id].iv &&
-          shiftInfo[o.id].iv[0] < info.iv[1] && info.iv[0] < shiftInfo[o.id].iv[1]);
+        if (!e.available || !coversShift(empInfo[e.id].win, info.iv)) return false;
+        return !shifts.some(o => o.id !== s.id && assign.has(key(e.id, o.id)) && overlaps(shiftInfo[o.id].iv, info.iv));
       });
       suggest = free.length
         ? `עובדים זמינים לכל המשמרת שאינם משובצים בשעות האלה: <b>${free.map(e => esc(empName(e))).join(', ')}</b>`
@@ -575,88 +810,618 @@ function runCheck() {
       </div>`;
   });
 
-  // employees with missing info that aren't assigned anywhere
   const empWarnings = employees.filter(e => empInfo[e.id].missing.length).map(e =>
     `<li class="li-warn">${esc(empName(e))}: חסר ${empInfo[e.id].missing.join(' ו')}.</li>`);
-
   const allOk = cntOk === shifts.length && !empWarnings.length;
-  const banner = allOk
-    ? '<div class="banner ok"><span class="bi">✓</span>השיבוץ תקין: כל המשמרות מאוישות ואף עובד לא שובץ כשאינו זמין.</div>'
-    : (cntUnder || cntConflicts)
-      ? '<div class="banner bad"><span class="bi">✕</span>נמצאו בעיות בשיבוץ. הפרטים מופיעים לפי משמרת.</div>'
-      : '<div class="banner warn"><span class="bi">!</span>לא נמצאו בעיות במה שנבדק, אבל חסר מידע ולכן הבדיקה לא שלמה.</div>';
-
-  resultsEl.innerHTML = `
-    ${banner}
-    <div class="summary">
-      <div class="stat ok"><b>${cntOk}</b><span>משמרות תקינות</span></div>
-      <div class="stat bad"><b>${cntUnder}</b><span>משמרות לא מאוישות</span></div>
-      <div class="stat bad"><b>${cntConflicts}</b><span>שיבוצים של עובד לא זמין / כפול</span></div>
-      <div class="stat warn"><b>${cntMissing + empWarnings.length}</b><span>פריטים עם מידע חסר</span></div>
-    </div>
-    ${cards.join('')}
-    ${empWarnings.length ? `<div class="shift-result warn"><h3>עובדים עם מידע חסר</h3><ul>${empWarnings.join('')}</ul></div>` : ''}
-    <p class="legend">כללי הבדיקה: עובד נספר באיוש רק אם הוא זמין היום, שעות הזמינות שלו מכסות את כל המשמרת, והוא לא משובץ למשמרת אחרת חופפת. משמרת לא מאוישת היא משמרת שמספר העובדים שנספרו בה קטן מהנדרש. התאים האדומים והצהובים בטבלת השיבוץ מסמנים את השיבוצים הבעייתיים.</p>`;
-
-  renderGrid(cellMarks);
-  document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const level = allOk ? 'ok' : (cntUnder || cntConflicts) ? 'bad' : 'warn';
+  return { cards, empWarnings, cntOk, cntUnder, cntConflicts, cntMissing, allOk, level, cellMarks };
 }
 
-/* ---------- events ---------- */
-function bindTable(tableId, list, onStructural) {
+function resultsHTML(r) {
+  if (r.empty) return `<div class="banner warn"><span class="bi">!</span>אי אפשר לבדוק: ${!shifts.length ? 'הוסיפו לפחות משמרת אחת' : 'הוסיפו לפחות עובד אחד'} (שלבים 1 ו-2).</div>`;
+  const banner = {
+    ok: '<div class="banner ok"><span class="bi">✓</span>השיבוץ תקין: כל המשמרות מאוישות ואף עובד לא שובץ כשאינו זמין.</div>',
+    bad: '<div class="banner bad"><span class="bi">✕</span>נמצאו בעיות בשיבוץ. הפרטים מופיעים לפי משמרת.</div>',
+    warn: '<div class="banner warn"><span class="bi">!</span>לא נמצאו בעיות במה שנבדק, אבל חסר מידע ולכן הבדיקה לא שלמה.</div>'
+  }[r.level];
+  return `
+    ${banner}
+    <div class="summary">
+      <div class="stat ok"><b>${r.cntOk}</b><span>משמרות תקינות</span></div>
+      <div class="stat bad"><b>${r.cntUnder}</b><span>משמרות לא מאוישות</span></div>
+      <div class="stat bad"><b>${r.cntConflicts}</b><span>שיבוצים של עובד לא זמין / כפול</span></div>
+      <div class="stat warn"><b>${r.cntMissing + r.empWarnings.length}</b><span>פריטים עם מידע חסר</span></div>
+    </div>
+    ${r.cards.join('')}
+    ${r.empWarnings.length ? `<div class="shift-result warn"><h3>עובדים עם מידע חסר</h3><ul>${r.empWarnings.join('')}</ul></div>` : ''}
+    <p class="legend">כללי הבדיקה: עובד נספר באיוש רק אם הוא זמין ביום הזה, שעות הזמינות שלו מכסות את כל המשמרת, והוא לא משובץ למשמרת אחרת חופפת. משמרת לא מאוישת היא משמרת שמספר העובדים שנספרו בה קטן מהנדרש. התאים האדומים והצהובים בטבלת השיבוץ מסמנים את השיבוצים הבעייתיים.</p>`;
+}
+
+// status of a stored day, for the calendar
+function dayStatus(k) {
+  const day = peekDay(k);
+  if (!day || !day.assign.length) return null;
+  return evaluate(day.shifts, dayEmployees(day, false), new Set(day.assign)).level;
+}
+
+/* =====================================================================
+   editor state (manager day or sandbox)
+   ===================================================================== */
+let shifts = [], employees = [], assign = new Set();
+let ctx = null;            // 'sandbox' or a date key
+let readOnly = false;
+let checkedOnce = false, stale = false;
+const sandbox = { shifts: [], employees: [], assign: new Set() };
+
+function bindContext(newCtx) {
+  ctx = newCtx; checkedOnce = false; stale = false;
+  document.getElementById('resultsCard').hidden = true;
+  if (ctx === 'sandbox') {
+    readOnly = false;
+    ({ shifts, employees, assign } = sandbox);
+  } else {
+    readOnly = isPast(ctx);
+    const day = readOnly ? (peekDay(ctx) || { shifts: [], avail: {}, assign: [] }) : getDay(ctx);
+    shifts = day.shifts;
+    employees = dayEmployees(day, !readOnly);
+    assign = new Set(day.assign);
+  }
+  document.getElementById('editor').classList.toggle('ro', readOnly);
+  renderShifts(); renderEmployees(); renderGrid();
+  if (readOnly && shifts.length) runCheck(false);
+}
+function persist() {
+  if (ctx === 'sandbox' || readOnly) return;
+  store.days[ctx].assign = [...assign];
+  saveStore();
+}
+function changed(structural) {
+  persist();
+  markStale();
+  if (structural && ctx !== 'sandbox') renderCalendar();
+}
+
+function loadSample(name) {
+  sandbox.assign = new Set();
+  const S = (n, a, b, r) => ({ id: uid(), name: n, start: a, end: b, required: r });
+  const E = (n, av, a, b) => ({ id: uid(), name: n, available: av, from: a, to: b });
+  if (name === 'ok') {
+    sandbox.shifts = [S('בוקר', '07:00', '15:00', 2), S('ערב', '15:00', '23:00', 2)];
+    sandbox.employees = [E('דנה', true, '07:00', '15:00'), E('יוסי', true, '07:00', '16:00'),
+      E('מיכל', true, '15:00', '23:00'), E('אבי', true, '14:00', '23:00'), E('רונית', false, '', '')];
+    link('דנה', 'בוקר'); link('יוסי', 'בוקר'); link('מיכל', 'ערב'); link('אבי', 'ערב');
+  } else if (name === 'problems') {
+    sandbox.shifts = [S('בוקר', '07:00', '15:00', 3), S('צהריים', '11:00', '19:00', 1), S('ערב', '15:00', '23:00', 2)];
+    sandbox.employees = [E('דנה', true, '07:00', '15:00'), E('יוסי', true, '09:00', '17:00'),
+      E('מיכל', true, '15:00', '23:00'), E('אבי', false, '', ''), E('רונית', true, '07:00', '23:00'), E('עומר', true, '11:00', '19:00')];
+    link('דנה', 'בוקר'); link('יוסי', 'בוקר'); link('רונית', 'בוקר'); link('רונית', 'צהריים');
+    link('מיכל', 'ערב'); link('אבי', 'ערב');
+  } else if (name === 'edge') {
+    sandbox.shifts = [S('בוקר', '07:00', '15:00', 2), S('ערב', '15:00', '', 2), S('לילה', '23:00', '07:00', 1)];
+    sandbox.employees = [E('דנה', true, '07:00', '15:00'), E('יוסי', true, '', ''),
+      E('מיכל', true, '15:00', '23:00'), E('', true, '07:00', '15:00')];
+    link('דנה', 'בוקר'); link('יוסי', 'בוקר'); link('מיכל', 'ערב');
+  }
+  saveStore();               // uid counter moved
+  bindContext('sandbox');
+}
+function link(empN, shiftN) {
+  const e = sandbox.employees.find(x => x.name === empN);
+  const s = sandbox.shifts.find(x => x.name === shiftN);
+  if (e && s) sandbox.assign.add(key(e.id, s.id));
+}
+
+/* ---------- editor rendering ---------- */
+const dis = () => readOnly ? 'disabled' : '';
+function renderShifts() {
+  const tb = document.querySelector('#shiftsTable tbody');
+  if (!shifts.length) { tb.innerHTML = `<tr><td colspan="5" class="empty-msg">${readOnly ? 'אין נתונים ליום הזה.' : 'עדיין אין משמרות. לחצו על "הוספת משמרת".'}</td></tr>`; return; }
+  tb.innerHTML = shifts.map(s => `
+    <tr data-id="${s.id}">
+      <td><input type="text" data-f="name" value="${esc(s.name)}" placeholder="למשל: בוקר" class="${s.name.trim() ? '' : 'missing'}" ${dis()}></td>
+      <td><input type="time" data-f="start" value="${esc(s.start)}" class="${s.start ? '' : 'missing'}" ${dis()}></td>
+      <td><input type="time" data-f="end" value="${esc(s.end)}" class="${s.end ? '' : 'missing'}" ${dis()}></td>
+      <td><input type="number" min="1" data-f="required" value="${esc(s.required)}" class="${s.required >= 1 ? '' : 'missing'}" ${dis()}></td>
+      <td><button class="del" title="מחיקת משמרת">✕</button></td>
+    </tr>`).join('');
+}
+// name picker: a select from the roster (board) or from a name pool (sandbox)
+function namePicker(e) {
+  let opts;
+  if (ctx === 'sandbox') {
+    const used = new Set(employees.filter(x => x !== e).map(x => x.name));
+    const pool = [...new Set([...store.roster.map(r => r.name), ...SAMPLE_NAMES])].filter(n => n.trim());
+    opts = [`<option value="" ${e.name ? '' : 'selected'}>— בחרו עובד —</option>`] +
+      pool.filter(n => n === e.name || !used.has(n)).map(n => `<option value="${esc(n)}" ${n === e.name ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  } else {
+    const day = store.days[ctx];
+    opts = store.roster.filter(r => r.id === e.id || !day.members.includes(r.id))
+      .map(r => `<option value="${r.id}" ${r.id === e.id ? 'selected' : ''}>${esc(r.name || 'עובד ללא שם')}</option>`).join('');
+  }
+  return `<div class="emp-cell">${avatar(e)}<select data-f="pick" class="${e.name.trim() ? '' : 'missing'}" ${dis()} aria-label="בחירת עובד">${opts}</select></div>`;
+}
+const SAMPLE_NAMES = ['דנה', 'יוסי', 'מיכל', 'אבי', 'רונית', 'עומר'];
+function renderEmployees() {
+  const tb = document.querySelector('#empTable tbody');
+  document.getElementById('rosterHint').textContent = ctx === 'sandbox' ? '' : 'עובד שלא מופיע ברשימה מוסיפים בלשונית "מאגר עובדים".';
+  if (!employees.length) { tb.innerHTML = '<tr><td colspan="5" class="empty-msg">עדיין אין עובדים. לחצו על "הוספת עובד".</td></tr>'; return; }
+  tb.innerHTML = employees.map(e => `
+    <tr data-id="${e.id}">
+      <td>${namePicker(e)}</td>
+      <td>
+        <select data-f="available" ${dis()}>
+          <option value="yes" ${e.available ? 'selected' : ''}>זמין</option>
+          <option value="no" ${!e.available ? 'selected' : ''}>לא זמין</option>
+        </select>
+      </td>
+      ${e.available
+        ? `<td><input type="time" data-f="from" value="${esc(e.from)}" class="${e.from ? '' : 'missing'}" ${dis()}></td>
+           <td><input type="time" data-f="to" value="${esc(e.to)}" class="${e.to ? '' : 'missing'}" ${dis()}></td>`
+        : `<td colspan="2" class="unavail-text">—</td>`}
+      <td><button class="del" title="מחיקת עובד">✕</button></td>
+    </tr>`).join('');
+}
+function renderGrid(cellMarks = {}) {
+  const g = document.getElementById('grid');
+  if (!shifts.length || !employees.length) {
+    g.innerHTML = '<tr><td class="empty-msg">כדי לשבץ צריך לפחות משמרת אחת ועובד אחד.</td></tr>';
+    return;
+  }
+  let html = '<thead><tr><th>עובד</th>' + shifts.map(s => {
+    const t = timeOfDay(s.start);
+    return `<th class="shift-head"><span class="tod tod-${t.cls}">${t.icon} ${t.label}</span><span class="sname">${esc(shiftName(s))}</span><small>${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'} · נדרשים ${s.required || '?'}</small></th>`;
+  }).join('') + '</tr></thead><tbody>';
+  html += employees.map(e => {
+    const avail = e.available ? (e.from && e.to ? range(e.from, e.to) : 'שעות חסרות') : 'לא זמין';
+    return `<tr><td><div class="emp-cell">${avatar(e)}<div><b>${esc(empName(e))}</b><span class="unavail-text">${avail}</span></div></div></td>` +
+      shifts.map(s => {
+        const k = key(e.id, s.id);
+        const cls = cellMarks[k] ? 'cell-' + cellMarks[k] : '';
+        return `<td class="${cls}"><input type="checkbox" data-k="${k}" ${assign.has(k) ? 'checked' : ''} ${dis()} aria-label="שיבוץ ${esc(empName(e))} למשמרת ${esc(shiftName(s))}"></td>`;
+      }).join('') + '</tr>';
+  }).join('');
+  g.innerHTML = html + '</tbody>';
+}
+function markStale() {
+  if (checkedOnce && !stale) {
+    stale = true;
+    document.getElementById('results').insertAdjacentHTML('afterbegin', '<div class="stale">⚠️ הנתונים השתנו מאז הבדיקה האחרונה. לחצו שוב על "בדיקת השיבוץ".</div>');
+  }
+}
+function runCheck(scroll = true) {
+  document.getElementById('resultsCard').hidden = false;
+  checkedOnce = true; stale = false;
+  const r = evaluate(shifts, employees, assign);
+  document.getElementById('results').innerHTML = resultsHTML(r);
+  renderGrid(r.cellMarks);
+  if (scroll) document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- editor events ---------- */
+function bindTable(tableId, kind) {
   const tb = document.querySelector(`#${tableId} tbody`);
+  const list = () => kind === 'shift' ? shifts : employees;
   tb.addEventListener('input', ev => {
     const tr = ev.target.closest('tr'); const f = ev.target.dataset.f;
-    if (!tr || !f) return;
+    if (!tr || !f || f === 'available' || f === 'pick' || readOnly) return;
     const item = list().find(x => x.id == tr.dataset.id);
-    if (f === 'available') return;
     item[f] = f === 'required' ? (ev.target.value === '' ? '' : Number(ev.target.value)) : ev.target.value;
     ev.target.classList.toggle('missing', f === 'required' ? !(item[f] >= 1) : !String(item[f]).trim());
-    markStale();
+    changed(false);
   });
   tb.addEventListener('change', ev => {
     const tr = ev.target.closest('tr'); const f = ev.target.dataset.f;
-    if (!tr || !f) return;
+    if (!tr || !f || readOnly) return;
     const item = list().find(x => x.id == tr.dataset.id);
-    if (f === 'available') { item.available = ev.target.value === 'yes'; onStructural(); }
+    if (f === 'available') { item.available = ev.target.value === 'yes'; renderEmployees(); }
+    if (f === 'pick') {
+      if (ctx === 'sandbox') item.name = ev.target.value;
+      else {
+        // this row is now a different roster employee: move the row's assignments to them
+        const day = store.days[ctx], oldId = item.id, newId = Number(ev.target.value);
+        day.members = day.members.map(id => id === oldId ? newId : id);
+        assign = new Set([...assign].map(a => { const [e, s] = a.split('|'); return Number(e) === oldId ? key(newId, s) : a; }));
+        employees = dayEmployees(day, true);
+      }
+      renderEmployees();
+    }
     renderGrid();
-    markStale();
+    changed(true);
+  });
+  tb.addEventListener('click', ev => {
+    if (!ev.target.classList.contains('del') || readOnly) return;
+    const id = Number(ev.target.closest('tr').dataset.id);
+    if (kind === 'emp' && ctx !== 'sandbox') {
+      // remove from this day only; the roster is managed in its own tab
+      const day = store.days[ctx];
+      day.members = day.members.filter(x => x !== id);
+      assign = new Set([...assign].filter(a => Number(a.split('|')[0]) !== id));
+      employees = dayEmployees(day, true);
+    } else {
+      const arr = list();
+      arr.splice(arr.findIndex(x => x.id === id), 1);
+      [...assign].forEach(k => { const [e, s] = k.split('|').map(Number); if (e === id || s === id) assign.delete(k); });
+    }
+    kind === 'shift' ? renderShifts() : renderEmployees();
+    renderGrid(); changed(true);
+  });
+}
+bindTable('shiftsTable', 'shift');
+bindTable('empTable', 'emp');
+
+document.getElementById('grid').addEventListener('change', ev => {
+  const k = ev.target.dataset.k; if (!k || readOnly) return;
+  ev.target.checked ? assign.add(k) : assign.delete(k);
+  ev.target.closest('td').className = '';
+  changed(true);
+});
+document.getElementById('addShift').onclick = () => {
+  shifts.push({ id: uid(), name: '', start: '', end: '', required: 1 });
+  renderShifts(); renderGrid(); changed(true);
+};
+document.getElementById('addEmp').onclick = () => {
+  if (ctx === 'sandbox') {
+    employees.push({ id: uid(), name: '', available: true, from: '', to: '' });
+  } else {
+    const day = store.days[ctx];
+    const next = store.roster.find(r => !day.members.includes(r.id));
+    if (!next) { alert('כל העובדים במאגר כבר מופיעים ביום הזה. כדי להוסיף עובד חדש, עברו ללשונית "מאגר עובדים".'); return; }
+    addMember(day, next.id);
+    employees = dayEmployees(day, true);
+  }
+  renderEmployees(); renderGrid(); changed(true);
+};
+
+/* ---------- roster management (manager) ---------- */
+function renderRoster() {
+  const tb = document.querySelector('#rosterTable tbody');
+  const counts = {};
+  Object.values(store.days).forEach(d => d.assign.forEach(a => { const id = Number(a.split('|')[0]); counts[id] = (counts[id] || 0) + 1; }));
+  if (!store.roster.length) { tb.innerHTML = '<tr><td colspan="6" class="empty-msg">המאגר ריק. לחצו על "הוספת עובד למאגר".</td></tr>'; return; }
+  tb.innerHTML = store.roster.map(r => `
+    <tr data-id="${r.id}">
+      <td><div class="emp-cell">${avatar(r)}<input type="text" data-f="name" value="${esc(r.name)}" placeholder="שם העובד" class="${r.name.trim() ? '' : 'missing'}"></div></td>
+      <td><select data-f="defAvail"><option value="yes" ${r.defAvail ? 'selected' : ''}>זמין בדרך כלל</option><option value="no" ${!r.defAvail ? 'selected' : ''}>לא זמין בדרך כלל</option></select></td>
+      <td><input type="time" data-f="defFrom" value="${esc(r.defFrom)}" ${r.defAvail ? '' : 'disabled'}></td>
+      <td><input type="time" data-f="defTo" value="${esc(r.defTo)}" ${r.defAvail ? '' : 'disabled'}></td>
+      <td class="unavail-text">${counts[r.id] || 0}</td>
+      <td><button class="del" title="הסרה מהמאגר">✕</button></td>
+    </tr>`).join('');
+}
+(() => {
+  const tb = document.querySelector('#rosterTable tbody');
+  tb.addEventListener('input', ev => {
+    const tr = ev.target.closest('tr'); if (!tr || ev.target.dataset.f !== 'name') return;
+    const r = rosterById(Number(tr.dataset.id));
+    r.name = ev.target.value;
+    ev.target.classList.toggle('missing', !r.name.trim());
+    saveStore();
+  });
+  tb.addEventListener('change', ev => {
+    const tr = ev.target.closest('tr'); const f = ev.target.dataset.f; if (!tr || !f) return;
+    const r = rosterById(Number(tr.dataset.id));
+    if (f === 'defAvail') r.defAvail = ev.target.value === 'yes';
+    else if (f !== 'name') r[f] = ev.target.value;
+    saveStore(); renderRoster();
   });
   tb.addEventListener('click', ev => {
     if (!ev.target.classList.contains('del')) return;
     const id = Number(ev.target.closest('tr').dataset.id);
-    const arr = list();
-    arr.splice(arr.findIndex(x => x.id === id), 1);
-    [...assign].forEach(k => { const [e, s] = k.split('|').map(Number); if (e === id || s === id) assign.delete(k); });
-    onStructural(); renderGrid(); markStale();
+    const r = rosterById(id);
+    if (!confirm(`להסיר את ${r.name || 'העובד'} מהמאגר? השיבוצים העתידיים שלו יימחקו, ומשמרות העבר יישארו בהיסטוריה.`)) return;
+    store.roster = store.roster.filter(x => x.id !== id);
+    Object.entries(store.days).forEach(([k, d]) => {
+      if (isPast(k)) return;
+      d.assign = d.assign.filter(a => Number(a.split('|')[0]) !== id);
+      if (d.members) d.members = d.members.filter(x => x !== id);
+    });
+    saveStore(); renderRoster();
   });
-}
-bindTable('shiftsTable', () => shifts, renderShifts);
-bindTable('empTable', () => employees, renderEmployees);
-
-document.getElementById('grid').addEventListener('change', ev => {
-  const k = ev.target.dataset.k; if (!k) return;
-  ev.target.checked ? assign.add(k) : assign.delete(k);
-  ev.target.closest('td').className = '';
-  markStale();
-});
-document.getElementById('addShift').onclick = () => {
-  shifts.push({ id: uid(), name: '', start: '', end: '', required: 1 });
-  renderShifts(); renderGrid(); markStale();
-};
-document.getElementById('addEmp').onclick = () => {
-  employees.push({ id: uid(), name: '', available: true, from: '', to: '' });
-  renderEmployees(); renderGrid(); markStale();
+})();
+document.getElementById('addRoster').onclick = () => {
+  const r = { id: uid(), name: '', defAvail: true, defFrom: '', defTo: '' };
+  store.roster.push(r);
+  // new employee joins the upcoming days
+  Object.entries(store.days).forEach(([k, d]) => { if (!isPast(k) && d.members) addMember(d, r.id); });
+  saveStore(); renderRoster();
+  const inputs = document.querySelectorAll('#rosterTable input[data-f="name"]');
+  inputs[inputs.length - 1]?.focus();
 };
 document.getElementById('clearAll').onclick = () => {
-  shifts = []; employees = []; assign = new Set(); checkedOnce = false;
-  document.getElementById('resultsCard').hidden = true;
-  renderAll();
+  sandbox.shifts = []; sandbox.employees = []; sandbox.assign = new Set();
+  bindContext('sandbox');
 };
 document.querySelectorAll('[data-sample]').forEach(b => b.onclick = () => loadSample(b.dataset.sample));
-document.getElementById('checkBtn').onclick = runCheck;
+document.getElementById('checkBtn').onclick = () => runCheck(true);
 
-loadSample('ok');
+/* =====================================================================
+   calendar
+   ===================================================================== */
+let calMonth = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1, 12);
+let selectedKey = TODAY_KEY;
+let session = null;        // { role: 'manager' | 'employee', empId }
+
+function renderCalendar() {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  document.getElementById('calTitle').textContent = fmtMonth.format(calMonth);
+  const last = new Date(y, m + 1, 0, 12);
+  const h1 = fmtHebMonthHe.format(calMonth), h2 = fmtHebMonthHe.format(last);
+  document.getElementById('calHeb').textContent = h1 === h2 ? h1 : `${h1.replace(/ \S+$/, '')} – ${h2}`;
+
+  const start = addDays(calMonth, -calMonth.getDay());
+  const me = session.role === 'employee' ? store.roster.find(r => r.id === session.empId) : null;
+  let html = DOW.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  const monthHols = [];
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(start, i);
+    const k = dkey(d);
+    if (i >= 35 && d.getMonth() !== m) break;
+    const inMonth = d.getMonth() === m;
+    const hols = holidaysFor(d);
+    if (inMonth) hols.forEach(h => monthHols.push({ d, ...h }));
+    const hd = heb(d);
+    const hebLabel = fmtHebHe.format(d).replace(/^(\S+) ב?/, (all, n) => hd.d === 1 ? all : n + ' ');
+    const cls = ['cal-day', inMonth ? '' : 'other', isPast(k) ? 'past' : '', d.getDay() === 6 ? 'shabbat' : '',
+      isSummerVacation(d) ? 'vac' : '', isEditable(k) ? 'window' : '', k === TODAY_KEY ? 'today' : '', k === selectedKey ? 'selected' : ''].join(' ');
+    let status = '';
+    const day = peekDay(k);
+    if (session.role === 'manager') {
+      const st = dayStatus(k);
+      if (st) status = `<div class="cal-status"><span class="dot ${st}"></span><span>${{ ok: 'תקין', bad: 'יש בעיות', warn: 'חסר מידע' }[st]}</span></div>`;
+      else if (isEditable(k)) status = `<div class="cal-status"><span class="dot none"></span><span>טרם שובץ</span></div>`;
+    } else if (day && me) {
+      const mine = day.shifts.filter(s => day.assign.includes(key(me.id, s.id)));
+      if (mine.length) status = `<div class="cal-status">${mine.map(s => `<span class="mychip">${timeOfDay(s.start).icon} ${esc(shiftName(s))}</span>`).join(' ')}</div>`;
+    }
+    html += `<button class="${cls}" data-day="${k}">
+      <span class="dnum"><b>${d.getDate()}</b><small>${esc(hebLabel)}</small></span>
+      ${hols.slice(0, 2).map(h => `<span class="hol ${h.type}" title="${esc(h.name)}">${esc(h.name)}</span>`).join('')}
+      ${status}
+    </button>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+
+  const legendTypes = ['chag', 'moed', 'erev', 'happy', 'national', 'memorial', 'fast'];
+  document.getElementById('calLegend').innerHTML =
+    legendTypes.map(t => `<span><span class="sw hol ${t}"></span>${HOL_TYPES[t]}</span>`).join('') +
+    `<span><span class="sw" style="background:#f7f5ff;border:1px solid #e4e8f0"></span>שבת</span>` +
+    `<span><span class="sw" style="border:2px solid #c7caf6"></span>פתוח לשיבוץ (עד ${fmtShort.format(parseKey(LAST_KEY))})</span>` +
+    (session.role === 'manager'
+      ? `<span><span class="dot ok"></span> תקין</span><span><span class="dot bad"></span> יש בעיות</span><span><span class="dot warn"></span> חסר מידע</span>`
+      : `<span><span class="mychip">🌅 משמרת</span> המשמרות שלך</span>`);
+
+  const vac = (m === 6 || m === 7) ? `<li><span class="hol vacation">חופש גדול</span> 1.7–31.8 (חופשת הקיץ בבתי הספר, בקירוב)</li>` : '';
+  document.getElementById('monthHols').innerHTML = monthHols.length || vac
+    ? `<b>חגים ומועדים החודש</b><ul>${monthHols.map(h => `<li><span class="hol ${h.type}">${esc(h.name)}</span> ${fmtShort.format(h.d)}</li>`).join('')}${vac}</ul>`
+    : '<b>אין חגים או מועדים החודש</b>';
+}
+document.getElementById('calGrid').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-day]'); if (!b) return;
+  selectDay(b.dataset.day, true);
+});
+document.getElementById('calPrev').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1, 12); renderCalendar(); };
+document.getElementById('calNext').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1, 12); renderCalendar(); };
+document.getElementById('calToday').onclick = () => { calMonth = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1, 12); selectDay(TODAY_KEY, false); };
+
+function dayHeader(k) {
+  const d = parseKey(k);
+  const hols = holidaysFor(d);
+  const mode = isPast(k) ? ['past', 'עבר – לצפייה בלבד'] : isEditable(k) ? ['edit', 'פתוח לשיבוץ'] : ['locked', 'עוד לא נפתח לשיבוץ'];
+  return `<div class="day-head"><h2><span class="step">${d.getDate()}</span> ${fmtLong.format(d)}</h2>
+    <span class="mode-pill ${mode[0]}">${mode[1]}</span></div>
+    <p class="hint">${fmtHebHe.format(d)} ${hols.map(h => `<span class="hol ${h.type}">${esc(h.name)}</span>`).join(' ')}</p>`;
+}
+const lockedMsg = () => `<div class="notice warn">אפשר להשתבץ עד שבוע קדימה, כלומר עד ${fmtLong.format(parseKey(LAST_KEY))}. היום הזה ייפתח לשיבוץ בהמשך.</div>`;
+
+function selectDay(k, scroll) {
+  selectedKey = k;
+  const d = parseKey(k);
+  if (d.getMonth() !== calMonth.getMonth() || d.getFullYear() !== calMonth.getFullYear()) calMonth = new Date(d.getFullYear(), d.getMonth(), 1, 12);
+  renderCalendar();
+  const target = session.role === 'manager' ? renderManagerDay(k) : renderEmployeeDay(k);
+  if (scroll && target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* =====================================================================
+   manager
+   ===================================================================== */
+let mgrTab = 'board';
+function renderManagerDay(k) {
+  const head = document.getElementById('mgrDayHead');
+  head.hidden = false;
+  const locked = !isPast(k) && !isEditable(k);
+  const noData = isPast(k) && !peekDay(k);
+  head.innerHTML = dayHeader(k) + (locked ? lockedMsg() : noData ? '<div class="notice">אין נתוני שיבוץ שמורים ליום הזה.</div>'
+    : isPast(k) ? '<div class="notice">יום שעבר: אפשר לצפות בשיבוץ ובתוצאות הבדיקה, אבל לא לשנות אותם.</div>' : '');
+  document.getElementById('editor').hidden = locked || noData;
+  if (!locked && !noData) bindContext(k);
+  return head;
+}
+function setMgrTab(tab) {
+  mgrTab = tab;
+  document.querySelectorAll('#mgrTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const board = tab === 'board';
+  document.getElementById('calCard').hidden = !board;
+  document.getElementById('mgrDayHead').hidden = !board;
+  document.getElementById('samplesCard').hidden = tab !== 'sandbox';
+  document.getElementById('rosterCard').hidden = tab !== 'roster';
+  if (board) { selectDay(selectedKey, false); }
+  else if (tab === 'roster') { document.getElementById('editor').hidden = true; renderRoster(); }
+  else {
+    document.getElementById('editor').hidden = false;
+    if (!sandbox.shifts.length && !sandbox.employees.length) loadSample('ok'); else bindContext('sandbox');
+  }
+}
+document.querySelectorAll('#mgrTabs button').forEach(b => b.onclick = () => setMgrTab(b.dataset.tab));
+
+/* =====================================================================
+   employee
+   ===================================================================== */
+function renderEmpHome() {
+  const me = store.roster.find(r => r.id === session.empId);
+  const box = document.getElementById('empHome');
+  const upcoming = [], past = [];
+  Object.keys(store.days).sort().forEach(k => {
+    const day = store.days[k];
+    day.shifts.forEach(s => {
+      if (!day.assign.includes(key(me.id, s.id))) return;
+      (isPast(k) ? past : upcoming).push({ k, s });
+    });
+  });
+  const monthPrefix = TODAY_KEY.slice(0, 7);
+  const thisMonth = past.filter(x => x.k.startsWith(monthPrefix)).length + upcoming.filter(x => x.k.startsWith(monthPrefix) && x.k === TODAY_KEY).length;
+  box.innerHTML = `
+    <h2>שלום ${esc(me.name)} 👋</h2>
+    <p class="hint" style="padding-right:0">כאן רואים את המשמרות שלך ושל הצוות. אפשר לעדכן זמינות ולהירשם למשמרות עד ${fmtLong.format(parseKey(LAST_KEY))}.</p>
+    <div class="kpis">
+      <div class="kpi"><b>${upcoming.length}</b><span>משמרות קרובות</span></div>
+      <div class="kpi"><b>${thisMonth}</b><span>משמרות החודש עד היום</span></div>
+      <div class="kpi"><b>${past.length}</b><span>משמרות עבר בלוח</span></div>
+    </div>
+    <h3 class="sub-title">המשמרות הקרובות שלי</h3>
+    ${upcoming.length ? `<div class="upcoming">${upcoming.map(x => `
+      <button class="up-item" data-day="${x.k}"><b>${timeOfDay(x.s.start).icon} ${esc(shiftName(x.s))}</b>
+      <span>${fmtShort.format(parseKey(x.k))} · ${range(x.s.start, x.s.end)}</span></button>`).join('')}</div>`
+      : '<div class="notice">אין לך משמרות קרובות. בחר/י יום בלוח והירשם/י למשמרת.</div>'}`;
+}
+document.getElementById('empHome').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-day]'); if (b) selectDay(b.dataset.day, true);
+});
+
+function renderEmployeeDay(k) {
+  const box = document.getElementById('empDay');
+  box.hidden = false;
+  const me = store.roster.find(r => r.id === session.empId);
+  const editable = isEditable(k);
+  const day = editable ? getDay(k) : peekDay(k);
+  let html = dayHeader(k);
+  if (!editable && !isPast(k)) { box.innerHTML = html + lockedMsg(); return box; }
+  if (!day) { box.innerHTML = html + '<div class="notice">אין נתוני שיבוץ שמורים ליום הזה.</div>'; return box; }
+
+  const myAv = editable ? availOf(day, me) : peekAvail(day, me);
+  const myWin = myAv.available ? interval(myAv.from, myAv.to) : null;
+  const mineIv = day.shifts.filter(s => day.assign.includes(key(me.id, s.id))).map(s => ({ id: s.id, iv: interval(s.start, s.end) }));
+
+  if (editable) {
+    html += `<h3 class="sub-title">🙋 הזמינות שלי ביום הזה</h3>
+      <div class="avail-form">
+        <label>זמינות <select id="myAvail"><option value="yes" ${myAv.available ? 'selected' : ''}>זמין/ה</option><option value="no" ${!myAv.available ? 'selected' : ''}>לא זמין/ה</option></select></label>
+        ${myAv.available ? `<label>משעה <input type="time" id="myFrom" value="${esc(myAv.from)}"></label><label>עד שעה <input type="time" id="myTo" value="${esc(myAv.to)}"></label>` : ''}
+        <span class="unavail-text">אפשר לערוך רק את הזמינות והשיבוץ שלך.</span>
+      </div>`;
+  }
+
+  html += `<h3 class="sub-title">👥 המשמרות ${isPast(k) ? 'שהיו' : ''} ביום הזה</h3><div class="es-list">`;
+  html += day.shifts.map(s => {
+    const iv = interval(s.start, s.end);
+    const people = store.roster.filter(r => day.assign.includes(key(r.id, s.id)));
+    const ghosts = day.assign.filter(a => a.endsWith('|' + s.id) && !store.roster.some(r => key(r.id, s.id) === a)).length;
+    const mine = people.some(r => r.id === me.id);
+    const req = Number(s.required) || 0;
+    let action = '';
+    if (editable) {
+      let reason = '';
+      if (mine) action = `<button class="leave" data-act="leave" data-s="${s.id}">ביטול השיבוץ שלי</button>`;
+      else {
+        if (!myAv.available) reason = 'סימנת שאינך זמין/ה ביום הזה';
+        else if (!myWin) reason = 'כדי להירשם, מלא/י את שעות הזמינות שלך';
+        else if (!iv) reason = 'למשמרת חסרות שעות';
+        else if (!coversShift(myWin, iv)) reason = 'הזמינות שלך לא מכסה את כל המשמרת';
+        else if (mineIv.some(x => overlaps(x.iv, iv))) reason = 'את/ה כבר משובץ/ת למשמרת חופפת';
+        else if (req && people.length >= req) reason = 'המשמרת כבר מלאה';
+        action = `<button class="join" data-act="join" data-s="${s.id}" ${reason ? 'disabled' : ''}>שבצו אותי</button>${reason ? `<small>${reason}</small>` : ''}`;
+      }
+    }
+    const warnMine = mine && editable && (!myAv.available || (myWin && iv && !coversShift(myWin, iv)))
+      ? `<div class="notice warn">שובצת למשמרת הזו, אבל לפי הזמינות שעדכנת את/ה לא פנוי/ה בה. בטל/י את השיבוץ או עדכן/י זמינות.</div>` : '';
+    const tod = timeOfDay(s.start);
+    return `<div class="es-card ${mine ? 'mine' : ''}">
+      <div class="es-main">
+        <h4><span class="tod tod-${tod.cls}">${tod.icon} ${tod.label}</span> ${esc(shiftName(s))} <span class="unavail-text">${s.start && s.end ? range(s.start, s.end) : 'שעות חסרות'}</span>
+          <span class="badge ${people.length >= req ? 'ok' : 'bad'}">${people.length} מתוך ${req || '?'}</span></h4>
+        <div class="people">${people.length ? people.map(r => `<span class="person ${r.id === me.id ? 'me' : ''}">${avatar(r)}${esc(r.name)}${r.id === me.id ? ' (אני)' : ''}</span>`).join('') : '<span class="unavail-text">עדיין אין משובצים</span>'}
+          ${ghosts ? `<span class="person">${ghosts} עובד/ים שהוסרו מהצוות</span>` : ''}</div>
+        ${warnMine}
+      </div>
+      ${action ? `<div class="es-action">${action}</div>` : ''}
+    </div>`;
+  }).join('') + '</div>';
+  if (isPast(k)) html += '<div class="notice">יום שעבר: הלוח מוצג לצפייה בלבד.</div>';
+  box.innerHTML = html;
+  return box;
+}
+document.getElementById('empDay').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b || b.disabled || !isEditable(selectedKey)) return;
+  const day = getDay(selectedKey);
+  const k = key(session.empId, Number(b.dataset.s));
+  if (b.dataset.act === 'join' && !day.assign.includes(k)) { day.assign.push(k); addMember(day, session.empId); }
+  if (b.dataset.act === 'leave') day.assign = day.assign.filter(a => a !== k);
+  saveStore(); refreshEmployee();
+});
+document.getElementById('empDay').addEventListener('change', ev => {
+  if (!isEditable(selectedKey)) return;
+  const me = store.roster.find(r => r.id === session.empId);
+  const day = getDay(selectedKey);
+  addMember(day, me.id);
+  const av = availOf(day, me);
+  if (ev.target.id === 'myAvail') av.available = ev.target.value === 'yes';
+  if (ev.target.id === 'myFrom') av.from = ev.target.value;
+  if (ev.target.id === 'myTo') av.to = ev.target.value;
+  saveStore(); refreshEmployee();
+});
+function refreshEmployee() { renderEmpHome(); renderCalendar(); renderEmployeeDay(selectedKey); }
+
+/* =====================================================================
+   login / session
+   ===================================================================== */
+function fillEmpPick() {
+  document.getElementById('empPick').innerHTML = store.roster.filter(r => r.name.trim())
+    .map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+}
+function startSession(s) {
+  session = s;
+  try { sessionStorage.setItem('shiftChecker.session', JSON.stringify(s)); } catch { }
+  document.getElementById('loginView').hidden = true;
+  document.getElementById('appView').hidden = false;
+  const mgr = s.role === 'manager';
+  const me = mgr ? null : store.roster.find(r => r.id === s.empId);
+  if (!mgr && !me) { logout(); return; }
+  document.getElementById('whoPill').textContent = mgr ? '🧑‍💼 מנהל/ת' : `👤 ${me.name}`;
+  document.getElementById('mgrTabs').hidden = !mgr;
+  document.getElementById('empHome').hidden = mgr;
+  document.getElementById('empDay').hidden = mgr;
+  document.getElementById('mgrDayHead').hidden = !mgr;
+  document.getElementById('editor').hidden = !mgr;
+  document.getElementById('samplesCard').hidden = true;
+  document.getElementById('rosterCard').hidden = true;
+  document.getElementById('calCard').hidden = false;
+  selectedKey = TODAY_KEY;
+  calMonth = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1, 12);
+  if (mgr) setMgrTab('board'); else { renderEmpHome(); selectDay(TODAY_KEY, false); }
+  window.scrollTo(0, 0);
+}
+function logout() {
+  session = null;
+  try { sessionStorage.removeItem('shiftChecker.session'); } catch { }
+  fillEmpPick();
+  document.getElementById('appView').hidden = true;
+  document.getElementById('loginView').hidden = false;
+  window.scrollTo(0, 0);
+}
+document.getElementById('loginMgr').onclick = () => startSession({ role: 'manager' });
+document.getElementById('loginEmp').onclick = () => {
+  const id = Number(document.getElementById('empPick').value);
+  if (id) startSession({ role: 'employee', empId: id });
+};
+document.getElementById('logout').onclick = logout;
+
+loadStore();
+fillEmpPick();
+(() => {
+  let s = null;
+  try { s = JSON.parse(sessionStorage.getItem('shiftChecker.session')); } catch { }
+  if (s && s.role) startSession(s);
+})();
 </script>
 </body>
 </html>
